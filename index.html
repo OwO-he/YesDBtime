@@ -161,9 +161,6 @@
       display: none; align-items: center; justify-content: center; padding: 0;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); transition: background 0.2s; }
     #logFloatBtn:hover { background: #4a5a72; }
-    .footnote { font-size: 13px; color: var(--text-light); text-align: center;
-      margin-top: 12px; border-top: 1px solid var(--border-subtle);
-      padding-top: 10px; transition: color 0.3s, border 0.3s; }
     .extract-result { background: var(--bg-extract); border-radius: 12px; padding: 10px 16px;
       margin-top: 8px; border: 1px solid var(--border-subtle); display: none;
       color: var(--text-primary); transition: background 0.3s, border 0.3s; }
@@ -459,6 +456,9 @@
 
     <div class="section active" id="sectionSkin">
       <div class="compress-options">
+        <label><input type="radio" name="compressMode" value="brute" checked> 🗜️ 暴力压缩</label>
+        <label><input type="radio" name="compressMode" value="lossless"> 🎨 无损压缩</label>
+        <label>🖼️ 图片质量: <input type="range" id="imgQuality" value="90" min="30" max="100" style="width:90px;vertical-align:middle;"> <span id="imgQualityVal">90%</span></label>
         <label>目标压缩率: <input type="number" id="targetCompressRate" value="65" min="30" max="90">%</label>
         <label>单张最大: <input type="number" id="maxImageSize" value="200" min="50" max="500">KB</label>
       </div>
@@ -491,7 +491,6 @@
         <strong>📋 查验结果：</strong>
         <span id="resultContent"></span>
       </div>
-      <p style="margin:10px 4px 0;font-size:12px;color:var(--text-light);">💡 文件池与皮肤工具互通：先在「🎨 皮肤工具」上传皮肤包，再回到这里打标或查验。</p>
       </div>
 
       <label style="display:flex;align-items:center;gap:6px;margin:6px 0 2px;font-weight:500;color:var(--text-secondary);font-size:14px;cursor:pointer;">
@@ -644,71 +643,44 @@
       </div>
 
 
-      <div class="extract-result" id="extractResult" style="display:none;">
-        <strong>📋 秘标查验结果</strong>
-        <pre id="extractContent" style="margin-top:6px;font-size:13px;white-space:pre-wrap;word-break:break-all;"></pre>
-      </div>
     <details style="margin:14px 0 4px;padding:0;background:var(--bg-subtle);border-radius:14px;border:1px solid rgba(0,0,0,0.06);overflow:hidden;">
       <summary style="padding:10px 16px;font-size:0.82rem;font-weight:600;color:var(--text-main);cursor:pointer;user-select:none;list-style-position:inside;">📜 更新日志</summary>
       <div style="padding:2px 16px 12px;font-size:0.76rem;color:var(--text-light);line-height:1.7;">
         <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">v4.34 · 2026-11-29</p>
         <ul style="margin:2px 0 8px;padding-left:18px;">
-          <li>加密新增「🔀 乱码命名」：把 res 内图片和对应 til 改成随机乱码名，并同步更新样式表引用，防止拆包直接替换；demo.png 等固定名资源保持原名</li>
-          <li>对照表打乱后内嵌在包内，恢复命名时无需另存任何文件</li>
-          <li>新增「🔀 恢复命名」模式：只传乱码包即可还原原文件名并自动解密，恢复后自动清除包内对照表</li>
-          <li>修复样式表带特殊文件头时整读整写会改坏编码的问题，改名与恢复均按原编码写回</li>
-          <li>顶部功能列表副标题移除</li>
+          <li>加密新增「乱码命名」和「恢复命名」，对照表内嵌包内</li>
+          <li>加密切换为按文件后缀自动选择加密方式</li>
+          <li>压缩新增模式选择：暴力压缩（默认）/ 无损压缩</li>
+          <li>新增「图片质量」滑块和 PNG 误差扩散抖动</li>
+          <li>修复暴力压缩下 demo.png 被改色的问题</li>
+          <li>修复「下载为 zip」：单包直接输出，多包改后缀后打包</li>
+          <li>压缩日志显示压缩前后体积</li>
+          <li>修复样式表特殊文件头改坏编码的问题</li>
+          <li>移除顶部副标题和底部功能注释</li>
         </ul>
         <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">v4.33 · 2026-11-28</p>
         <ul style="margin:2px 0 8px;padding-left:18px;">
-          <li>修复皮肤替换后产物无法使用的问题，改为重建打包</li>
-          <li>皮肤替换包：导入皮肤包后直接展开缩略图预览</li>
-          <li>替换音效命名框自动填入原文件名，输出以框内名称命名</li>
-          <li>已选多个文件可点「展开」逐个查看，取消勾选即从列表移除</li>
-          <li>「📝 文本编辑」「🔏 字体打标」拆为独立页签，文件池依旧互通</li>
-          <li>皮肤工具只保留一个通用「📦 下载为 zip」按钮</li>
-          <li>新增「🧩 皮肤替换包」模式：缩略图预览、删除图片（日/夜同步）</li>
-          <li>修复皮肤替换包缩略图不显示、点删除白屏闪烁的问题</li>
-          <li>替换音效支持自定义输出文件名；「提取所有音效」改从音效包提取</li>
+          <li>新增「皮肤替换包」：缩略图预览、删除图片（日/夜同步）</li>
+          <li>修复皮肤替换后产物无法使用的问题</li>
+          <li>「文本编辑」「字体打标」拆为独立页签</li>
+          <li>替换音效支持自定义输出文件名</li>
+          <li>多文件可展开逐个查看，取消勾选即移除</li>
+          <li>只保留一个通用「下载为 zip」按钮</li>
         </ul>
-<p style="margin:10px 0 2px;font-weight:600;color:var(--text-main);">v4.32 · 2026-11-25</p>
-        <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">🧹 清理与导出</p>
+        <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">v4.32 · 2026-11-25</p>
         <ul style="margin:2px 0 8px;padding-left:18px;">
-          <li>所有功能产出的包统一删除 GSCopyright.json</li>
-          <li>日间/夜间子文件夹内不再保留 demo.png</li>
-          <li>自动清除 __MACOSX / .DS_Store 苹果系统残留文件</li>
-          <li>新增独立「📦 导出为 zip 格式」按钮</li>
-          <li>压缩包内文件时间修正为导出时刻的本地时间</li>
-          <li>加密/解密、融彩转换支持勾选按 zip 格式输出</li>
-          <li>皮肤工具、融彩转换支持勾选「继续添加」批量追加皮肤包</li>
-          <li>「继续添加」改为默认勾选，皮肤工具、融彩转换新增「🗑️ 清空」按钮</li>
-          <li>文本编辑器新增颜色盘：网格 / 光谱 / 滑块三种取色方式、图片吸色（圆环跟手拖动），点「复制色值」才复制，色值不带 #，支持折叠收纳</li>
+          <li>产出包统一删除 GSCopyright.json 和 __MACOSX / .DS_Store</li>
+          <li>新增「导出为 zip 格式」按钮，包内时间为本地时间</li>
+          <li>加密/解密、融彩转换支持 zip 输出</li>
+          <li>支持批量追加皮肤包，新增「清空」按钮</li>
+          <li>文本编辑器新增颜色盘和图片吸色</li>
         </ul>
-<p style="margin:10px 0 2px;font-weight:600;color:var(--text-main);">v4.31 · 2026-11-21</p>
-        <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">🎵 音效转换与补齐</p>
-        <ul style="margin:2px 0 8px;padding-left:18px;">
-          <li>新增双模式转换：⚡ 快速模式 / 🔬 完整转换</li>
-          <li>音效转换与补齐大幅提速</li>
-          <li>自动补齐缺失的 ogg / aiff 后缀</li>
-          <li>修复 ogg 变 0KB 打不开的问题</li>
-          <li>修复转换卡死不动的问题</li>
-          <li>转换方向选错时给出提示</li>
-        </ul>
-        <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">🎼 生成aj音效</p>
-        <ul style="margin:2px 0 8px;padding-left:18px;">
-          <li>新增音效试听</li>
-          <li>新增命名交换调整</li>
-          <li>皮肤包导入后音效自动进试听列表</li>
-          <li>修复多音频命名互相覆盖的问题</li>
-        </ul>
-        <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">🖥️ 界面</p>
-        <ul style="margin:2px 0 8px;padding-left:18px;">
-          <li>日志栏改为悬浮显示，可收起</li>
-          <li>修复工具栏超出手机屏幕的问题</li>
-        </ul>
-        <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">🧹 其他</p>
+        <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">v4.31 · 2026-11-21</p>
         <ul style="margin:2px 0 0;padding-left:18px;">
-          <li>所有功能产出的包统一删除 GSCopyright.json</li>
+          <li>音效转换新增快速/完整双模式，大幅提速</li>
+          <li>自动补齐缺失后缀，修复 ogg 变 0KB 和转换卡死问题</li>
+          <li>新增音效试听，修复多音频命名互相覆盖</li>
+          <li>日志栏悬浮可收起，修复工具栏超出屏幕</li>
         </ul>
       </div>
     </details>
@@ -801,7 +773,6 @@
           </div>
         </div>
       </div>
-      <p style="margin:10px 4px 0;font-size:12px;color:var(--text-light);">💡 文件池与皮肤工具互通：先在「🎨 皮肤工具」上传皮肤包，再回到这里编辑包内文本。</p>
     </div>
 
     <div class="section" id="sectionMark">
@@ -877,16 +848,6 @@
         <button class="action-btn secondary" id="encryptClearBtn">🗑️ 清空</button>
       </div>
       <div class="log-box" id="encryptLogBox"></div>
-      <div style="margin-top:12px;padding:10px 16px;background:var(--bg-subtle);border-radius:14px;font-size:0.78rem;color:var(--text-light);border-left:4px solid var(--color-accent);transition:background 0.3s;">
-        <strong>📘 使用说明：</strong><br>
-        • 单个文件处理完成后，点击文件名右侧的 <strong>「⬇ 下载」</strong> 即可单独下载。<br>
-        • 多个文件处理完成后，点击 <strong>「📦 打包下载全部」</strong> 可打包为 zip 下载。<br>
-        • 加密：修改 Local + Central 加密标志位，百度输入法正常使用，解压软件提示需要密码。<br>
-        • 乱码命名：加密时把 res 内图片和 til 改成随机乱码名并同步更新引用，防止别人拆包直接替换图片；demo.png 保持原名。<br>
-        • 对照表已打乱后内嵌在包内，恢复命名时只需上传乱码包即可，无需另存任何文件。<br>
-        • 恢复命名：切换到「🔀 恢复命名」，上传乱码皮肤包，即可还原原文件名并自动解密（也兼容旧版外部「_对照表.json」）。<br>
-        • 解密：清除加密标志位，恢复原始 zip。
-      </div>
     </div>
 
     <div class="section" id="sectionRongcai">
@@ -935,7 +896,6 @@
 
     <div class="log-box" id="logBox"></div>
     <button id="logFloatBtn" title="显示/隐藏日志" type="button">✕</button>
-    <div class="footnote">图片压缩(可选) · 皮肤双向转换 · 溯源秘标 · 加密/解密 · 音效提取/转换/替换 · 字体打标 · 融彩转换 · 文本编辑</div>
   </div>
 
   <script>(function() {
@@ -1133,6 +1093,9 @@
       const progressBar = document.getElementById('progressBar');
       const targetCompressRateInput = document.getElementById('targetCompressRate');
       const maxImageSizeInput = document.getElementById('maxImageSize');
+      const imgQualityInput = document.getElementById('imgQuality');
+      const imgQualityVal = document.getElementById('imgQualityVal');
+      if (imgQualityInput) imgQualityInput.addEventListener('input', function() { imgQualityVal.textContent = imgQualityInput.value + '%'; });
 
       const optReplaceDemo = document.getElementById('optReplaceDemo');
       const optConvert = document.getElementById('optConvert');
@@ -1533,12 +1496,6 @@
 
       refreshContinueButtons();
 
-      function pushToShared(files, source) {
-        if (!files || files.length === 0) return;
-        setSharedFiles(files, source);
-        log('📥 已将 ' + files.length + ' 个文件暂存到“继续编辑”池（来源：' + source + '）');
-      }
-
       function syncScroll() {
         editorHighlight.scrollTop = editorTextarea.scrollTop;
         editorHighlight.scrollLeft = editorTextarea.scrollLeft;
@@ -1875,17 +1832,6 @@
         return await scanMarkFromZip(zip);
       }
 
-      async function ensureMarkExists(file) {
-        if (!savedMarkContent) return file;
-        const items = parseMarkInput(savedMarkContent);
-        if (items.length === 0) return file;
-        try {
-          const existing = await checkMarkFromFile(file);
-          if (existing.length > 0) return file;
-        } catch (e) {}
-        return await markFileWithCamouflage(file, items);
-      }
-
       function log(msg) {
         const line = document.createElement('div');
         line.textContent = msg;
@@ -1910,6 +1856,11 @@
       }
       function getTargetRate() { return parseInt(targetCompressRateInput.value) || 65; }
       function getMaxImageSize() { return (parseInt(maxImageSizeInput.value) || 200) * 1024; }
+      function getImgQuality() { return imgQualityInput ? (parseInt(imgQualityInput.value) || 90) : 90; }
+      function getCompressMode() {
+        const sel = document.querySelector('input[name="compressMode"]:checked');
+        return sel ? sel.value : 'brute';
+      }
 
       function getFilesToProcess() {
         if (isCompressed && compressedFiles.length > 0) {
@@ -3007,16 +2958,23 @@
           }
           return;
         }
-        /* 2) 已压缩：打包压缩结果 */
+        /* 2) 已压缩：单个直接输出 .zip 后缀；多个把各包后缀改成 .zip 后打包进一个 zip */
         if (isCompressed && compressedFiles.length > 0) {
           universalZipBtn.disabled = true;
           universalZipBtn.textContent = '⏳ 打包中...';
           try {
-            const resultZip = new JSZip();
-            compressedFiles.forEach(f => resultZip.file(f.name, f.blob));
-            const blob = await resultZip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 1 } });
-            saveAs(blob, '压缩后_' + compressedFiles.length + '个文件.zip');
-            log('📦 已按 zip 格式下载，共 ' + compressedFiles.length + ' 个文件');
+            if (compressedFiles.length === 1) {
+              const f = compressedFiles[0];
+              const zipName = f.name.replace(/\.(bds|bdi|it|zip)$/i, '') + '.zip';
+              saveAs(f.blob, zipName);
+              log('💾 已按 zip 后缀下载: ' + zipName);
+            } else {
+              const resultZip = new JSZip();
+              compressedFiles.forEach(f => resultZip.file(f.name.replace(/\.(bds|bdi|it|zip)$/i, '') + '.zip', f.blob));
+              const blob = await resultZip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 9 } });
+              saveAs(blob, '压缩后_' + compressedFiles.length + '个文件.zip');
+              log('📦 已把 ' + compressedFiles.length + ' 个皮肤包改为 .zip 后缀打包下载');
+            }
           } catch (err) {
             log('❌ zip 下载失败: ' + err.message);
           } finally {
@@ -3678,7 +3636,10 @@
                   if (imageFiles.length > 0) updateProgress(Math.round((processedCount / imageFiles.length) * 100));
                   continue;
                 }
-                const compressedData = await compressImageData(fileData, filename);
+                /* 包内 demo.png 走强制压缩通道，上限 350KB */
+                const compressedData = (baseLower === 'demo.png')
+                  ? await compressDemoPng(fileData)
+                  : await compressImageData(fileData, filename);
                 newZip.file(filename, compressedData);
                 processedCount++;
                 if (imageFiles.length > 0) updateProgress(Math.round((processedCount / imageFiles.length) * 100));
@@ -3687,11 +3648,11 @@
               }
             }
             updateProgress(100);
-            const content = await newZip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE', compressionOptions: { level: 1 } });
+            const content = await newZip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE', compressionOptions: { level: 9 } });
             const compressedBlob = new Blob([content], { type: 'application/zip' });
             const outName = applyTimeStampToName(file.name);
             newCompressedFiles.push({ name: outName, blob: compressedBlob, originalSize: file.size, compressedSize: compressedBlob.size });
-            log('✅ ' + file.name + ' 压缩完成');
+            log('✅ ' + file.name + ' 压缩完成：' + fmtSize(file.size) + ' → ' + fmtSize(compressedBlob.size) + (compressedBlob.size < file.size ? '（-' + Math.round((1 - compressedBlob.size / file.size) * 100) + '%）' : ''));
           } catch (err) {
             log('❌ ' + file.name + ' 压缩失败: ' + err.message);
             const outName = applyTimeStampToName(file.name);
@@ -3704,6 +3665,10 @@
         universalZipBtn.disabled = false;
         isProcessing = false;
         log('✅ 压缩完成');
+      }
+
+      function fmtSize(bytes) {
+        return bytes >= 1024 * 1024 ? (bytes / 1024 / 1024).toFixed(2) + 'MB' : Math.round(bytes / 1024) + 'KB';
       }
 
       async function compressImageData(imageData, filename) {
@@ -3723,11 +3688,90 @@
       }
 
       async function compressDemoPng(imageData) {
-        const maxSize = 200 * 1024;
-        return await compressPNG(imageData, 'demo.png', 1.0, maxSize);
+        const maxSize = 350 * 1024;
+        /* 画质优先：demo.png 同样走色差门控，压不进 350KB 就保留颜色，不再强制降色 */
+        return await compressPNG(imageData, 'demo.png', 1.0, maxSize, false);
       }
 
-      async function compressPNG(imageData, filename, targetRate, maxSize) {
+      function pngRmseThreshold(quality) {
+        if (quality >= 95) return null;          /* 纯无损：不量化 */
+        if (quality >= 85) return 2;             /* 几乎不可见 */
+        if (quality >= 75) return 4;
+        if (quality >= 65) return 7;
+        if (quality >= 50) return 12;
+        return Infinity;                          /* 低质量：允许逐级降色 */
+      }
+
+      function pngRmseBetween(a, b) {
+        let sum = 0, cnt = 0;
+        for (let i = 0; i < a.length; i += 8) {
+          const dr = a[i] - b[i], dg = a[i + 1] - b[i + 1], db = a[i + 2] - b[i + 2], da = a[i + 3] - b[i + 3];
+          sum += dr * dr + dg * dg + db * db + da * da;
+          cnt += 4;
+        }
+        return cnt ? Math.sqrt(sum / cnt) : 0;
+      }
+
+      /* 抖动量化允许的最低色数（画质滑块控制）：抖动把误差摊开，低色数也肉眼难辨 */
+      function pngDitherMinColors(quality) {
+        if (quality >= 95) return null;   /* 纯无损，不量化 */
+        if (quality >= 85) return 128;
+        if (quality >= 75) return 64;
+        if (quality >= 65) return 32;
+        if (quality >= 50) return 16;
+        return 8;
+      }
+
+      function isFullyOpaque(data) {
+        for (let i = 3; i < data.length; i += 4) if (data[i] !== 255) return false;
+        return true;
+      }
+
+      /* Floyd-Steinberg 误差扩散抖动：按调色板重绘整图，肉眼颜色与原图几乎无差别 */
+      function fsDitherToPalette(orig, w, h, pltePacked) {
+        const pr = new Uint8Array(pltePacked.length), pg = new Uint8Array(pltePacked.length), pb = new Uint8Array(pltePacked.length);
+        for (let p = 0; p < pltePacked.length; p++) {
+          const c = pltePacked[p] >>> 0;
+          pr[p] = c & 255; pg[p] = (c >>> 8) & 255; pb[p] = (c >>> 16) & 255;
+        }
+        const n = w * h;
+        const f = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) { f[i * 3] = orig[i * 4]; f[i * 3 + 1] = orig[i * 4 + 1]; f[i * 3 + 2] = orig[i * 4 + 2]; }
+        const out = new Uint8Array(n * 4);
+        const cache = new Int16Array(4096).fill(-1);
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = y * w + x;
+            let r0 = f[i * 3], g0 = f[i * 3 + 1], b0 = f[i * 3 + 2];
+            r0 = r0 < 0 ? 0 : (r0 > 255 ? 255 : r0);
+            g0 = g0 < 0 ? 0 : (g0 > 255 ? 255 : g0);
+            b0 = b0 < 0 ? 0 : (b0 > 255 ? 255 : b0);
+            const key = ((r0 >> 4) << 8) | ((g0 >> 4) << 4) | (b0 >> 4);
+            let bi = cache[key];
+            if (bi < 0) {
+              let bd = Infinity;
+              for (let p = 0; p < pr.length; p++) {
+                const dr = r0 - pr[p], dg = g0 - pg[p], db = b0 - pb[p];
+                const d = dr * dr + dg * dg + db * db;
+                if (d < bd) { bd = d; bi = p; }
+              }
+              cache[key] = bi;
+            }
+            const R = pr[bi], G = pg[bi], B = pb[bi];
+            out[i * 4] = R; out[i * 4 + 1] = G; out[i * 4 + 2] = B; out[i * 4 + 3] = 255;
+            const er = r0 - R, eg = g0 - G, eb = b0 - B;
+            if (x + 1 < w) { f[(i + 1) * 3] += er * 7 / 16; f[(i + 1) * 3 + 1] += eg * 7 / 16; f[(i + 1) * 3 + 2] += eb * 7 / 16; }
+            if (y + 1 < h) {
+              if (x > 0) { f[(i + w - 1) * 3] += er * 3 / 16; f[(i + w - 1) * 3 + 1] += eg * 3 / 16; f[(i + w - 1) * 3 + 2] += eb * 3 / 16; }
+              f[(i + w) * 3] += er * 5 / 16; f[(i + w) * 3 + 1] += eg * 5 / 16; f[(i + w) * 3 + 2] += eb * 5 / 16;
+              if (x + 1 < w) { f[(i + w + 1) * 3] += er / 16; f[(i + w + 1) * 3 + 1] += eg / 16; f[(i + w + 1) * 3 + 2] += eb / 16; }
+            }
+          }
+        }
+        return out;
+      }
+
+      async function compressPNG(imageData, filename, targetRate, maxSize, force) {
         try {
           const blob = new Blob([imageData], { type: 'image/png' });
           const bitmap = await createImageBitmap(blob);
@@ -3736,24 +3780,93 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(bitmap, 0, 0);
           const imageDataObj = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const orig = imageDataObj.data;
           let bestResult = imageData;
           let bestSize = imageData.byteLength;
           const targetSize = Math.min(imageData.byteLength * targetRate, maxSize);
-          const colorLevels = [256, 192, 128, 96, 64, 48, 32, 24, 16, 8, 4];
-          for (const colors of colorLevels) {
-            try {
-              const encoded = UPNG.encode([imageDataObj.data.buffer], canvas.width, canvas.height, colors, false);
-              if (encoded.byteLength < bestSize) { bestResult = encoded; bestSize = encoded.byteLength; }
-              if (encoded.byteLength <= targetSize) break;
-            } catch (e) {}
+          /* 1) 无损重编码基线 */
+          try {
+            const lossless = UPNG.encode([orig.buffer], canvas.width, canvas.height, 0, false);
+            if (lossless.byteLength < bestSize) { bestResult = lossless; bestSize = lossless.byteLength; }
+          } catch (e) {}
+          /* 2) 暴力压缩（默认）：逐级降色直到达标，体积最小 */
+          if (getCompressMode() === 'brute') {
+            /* demo.png 只做无损重编码，不改颜色 */
+            if (filename === 'demo.png') return bestResult;
+            const colorLevels = [256, 192, 128, 96, 64, 48, 32, 24, 16, 8, 4];
+            for (const colors of colorLevels) {
+              try {
+                const encoded = UPNG.encode([orig.buffer], canvas.width, canvas.height, colors, false);
+                if (encoded.byteLength < bestSize) { bestResult = encoded; bestSize = encoded.byteLength; }
+                if (encoded.byteLength <= targetSize) break;
+              } catch (e) {}
+            }
+            if (bestSize > maxSize) {
+              for (const levels of [64, 32, 16, 8]) {
+                const quantizedData = quantizeColors(orig, levels);
+                const encoded = UPNG.encode([quantizedData.buffer], canvas.width, canvas.height, 0, false);
+                if (encoded.byteLength < bestSize) { bestResult = encoded; bestSize = encoded.byteLength; }
+                if (encoded.byteLength <= maxSize) break;
+              }
+            }
+            return bestResult;
           }
-          if (bestSize > maxSize) {
+          /* 3) 无损压缩模式（画质优先）：抖动量化 + 色差门控 */
+          const quality = getImgQuality();
+          const ditherMin = pngDitherMinColors(quality);
+          if (ditherMin !== null && isFullyOpaque(orig)) {
+            for (const colors of [256, 128, 64, 32, 16, 8]) {
+              if (colors < ditherMin) break;
+              try {
+                const qres = UPNG.quantize([orig.buffer], colors, false);
+                const pltePacked = qres.plte.map(l => l.est.rgba);
+                const dithered = fsDitherToPalette(orig, canvas.width, canvas.height, pltePacked);
+                const encoded = UPNG.encode([dithered.buffer], canvas.width, canvas.height, 0, false);
+                if (encoded.byteLength < bestSize) { bestResult = encoded; bestSize = encoded.byteLength; }
+              } catch (e) {}
+            }
+          }
+          if (bestSize <= targetSize) return bestResult;
+          /* 3b) 色差门控量化（不抖动，适合平坦图与半透明图）：超阈值宁可保留真彩色 */
+          const threshold = pngRmseThreshold(quality);
+          if (threshold !== null && threshold !== Infinity) {
+            for (const colors of [256, 192, 128, 96, 64, 48, 32]) {
+              try {
+                const qres = UPNG.quantize([orig.buffer], colors, false);
+                const qdata = new Uint8Array(qres.bufs[0]);
+                const rmse = pngRmseBetween(orig, qdata);
+                if (rmse > threshold) {
+                  if (colors === 256) log('🖼️ ' + filename + ' 色差过大(RMSE ' + rmse.toFixed(1) + ')，保留真彩色');
+                  break;
+                }
+                const encoded = UPNG.encode([qdata.buffer], canvas.width, canvas.height, 0, false);
+                if (encoded.byteLength < bestSize) { bestResult = encoded; bestSize = encoded.byteLength; }
+              } catch (e) { break; }
+            }
+          }
+          if (bestSize <= targetSize) return bestResult;
+          /* 4) 低质量或强制模式（demo.png）：逐级降色兜底 */
+          if (threshold === Infinity || force) {
+            const colorLevels = [256, 192, 128, 96, 64, 48, 32, 24, 16, 8, 4];
+            for (const colors of colorLevels) {
+              try {
+                const encoded = UPNG.encode([orig.buffer], canvas.width, canvas.height, colors, false);
+                if (encoded.byteLength < bestSize) { bestResult = encoded; bestSize = encoded.byteLength; }
+                if (encoded.byteLength <= targetSize) break;
+              } catch (e) {}
+            }
+          }
+          /* 4) 仍超单张上限：仅强制模式继续粗量化，普通压缩宁可超限也不毁画质 */
+          if (bestSize > maxSize && force) {
             for (const levels of [64, 32, 16, 8]) {
-              const quantizedData = quantizeColors(imageDataObj.data, levels);
+              const quantizedData = quantizeColors(orig, levels);
               const encoded = UPNG.encode([quantizedData.buffer], canvas.width, canvas.height, 0, false);
               if (encoded.byteLength < bestSize) { bestResult = encoded; bestSize = encoded.byteLength; }
               if (encoded.byteLength <= maxSize) break;
             }
+          }
+          if (bestSize > targetSize && !force && filename === 'demo.png') {
+            log('🖼️ demo.png 为保住颜色压不进 ' + Math.round(maxSize/1024) + 'KB（当前 ' + Math.round(bestSize/1024) + 'KB），如需更小可调低「图片质量」滑块');
           }
           return bestResult;
         } catch (e) { return imageData; }
@@ -3936,7 +4049,10 @@
                   if (imageFiles.length > 0) updateProgress(Math.round((processedCount / imageFiles.length) * 100));
                   continue;
                 }
-                const compressedData = await compressImageData(fileData, filename);
+                /* 包内 demo.png 走强制压缩通道，上限 350KB */
+                const compressedData = (baseLower === 'demo.png')
+                  ? await compressDemoPng(fileData)
+                  : await compressImageData(fileData, filename);
                 newZip.file(filename, compressedData);
                 processedCount++;
                 if (imageFiles.length > 0) updateProgress(Math.round((processedCount / imageFiles.length) * 100));
@@ -3945,11 +4061,11 @@
               }
             }
             updateProgress(100);
-            const content = await newZip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE', compressionOptions: { level: 1 } });
+            const content = await newZip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE', compressionOptions: { level: 9 } });
             const compressedBlob = new Blob([content], { type: 'application/zip' });
             const outName = applyTimeStampToName(file.name);
             compressedFiles.push({ name: outName, blob: compressedBlob, originalSize: file.size, compressedSize: compressedBlob.size });
-            log('✅ ' + file.name + ' 压缩完成');
+            log('✅ ' + file.name + ' 压缩完成：' + fmtSize(file.size) + ' → ' + fmtSize(compressedBlob.size) + (compressedBlob.size < file.size ? '（-' + Math.round((1 - compressedBlob.size / file.size) * 100) + '%）' : ''));
           } catch (err) {
             log('❌ ' + file.name + ' 压缩失败: ' + err.message);
             const outName = applyTimeStampToName(file.name);
@@ -3978,7 +4094,7 @@
         } else {
           const resultZip = new JSZip();
           compressedFiles.forEach(f => resultZip.file(f.name, f.blob));
-          resultZip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 1 } })
+          resultZip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 9 } })
             .then(blob => {
               saveAs(blob, '压缩后_' + compressedFiles.length + '个文件.zip');
               log('💾 已下载压缩后的文件包');
@@ -4941,10 +5057,6 @@
           });
           audioGenList.appendChild(item);
         });
-        const hint = document.createElement('div');
-        hint.style.cssText = 'font-size:12px;color:var(--text-secondary);padding:2px 4px;';
-        hint.textContent = '点 ▶ 试听；点两个条目交换它们的命名';
-        audioGenList.appendChild(hint);
       }
 
       function stopPreview() {
@@ -5449,8 +5561,7 @@
           clearEditorSessions();
           updateFileStatus(null);
           clearLog();
-          extractResult.classList.remove('show');
-        });
+                  });
       });
 
       function pseudoDecryptHard(data) {
@@ -5607,8 +5718,7 @@
         }
         log('✅ 当前共 ' + selectedFiles.length + ' 个文件（明文）');
         log('🔒 标记系统已就绪');
-        extractResult.classList.remove('show');
-        checkResult.classList.remove('show');
+                checkResult.classList.remove('show');
         maybeShowDecryptToast(result, valid.length);
 
         // 生成aj音效模式下，导入皮肤包后立即提取包内音效到试听列表（异步，不阻塞导入）
@@ -5635,8 +5745,7 @@
         isCompressed = false;
         clearEditorSessions();
         clearLog();
-        extractResult.classList.remove('show');
-        checkResult.classList.remove('show');
+                checkResult.classList.remove('show');
         btnDownloadMarked.disabled = true;
         btnDownloadMarkedZip.disabled = true;
         updateFileStatus(selectedFiles);
@@ -5713,17 +5822,6 @@
           pos = idx + 1;
         }
         return positions;
-      }
-      function setEncryptFlag(data, pos, flagOffset) {
-        const flagPos = pos + flagOffset;
-        if (flagPos + 1 < data.length) {
-          const original = data[flagPos] | (data[flagPos + 1] << 8);
-          const modified = original | 0x0001;
-          data[flagPos] = modified & 0xFF;
-          data[flagPos + 1] = (modified >> 8) & 0xFF;
-          return true;
-        }
-        return false;
       }
       function clearEncryptFlagEnc(data, pos, flagOffset) {
         const flagPos = pos + flagOffset;
@@ -6326,7 +6424,18 @@
           encryptFileItems.push({ id: ++encryptIdCounter, file: file, status: 'pending', processedBlob: null, processedName: '', localCount: undefined, centralCount: undefined, method: null });
           added++;
         }
-        if (added > 0) { encryptClearLog(); renderEncryptFileList(); }
+        if (added > 0) {
+          /* 按导入文件后缀自动选择加密方式：含 .bds 用区分加密，纯 .bdi/.zip 用统一伪加密；乱码命名保持默认开启 */
+          encryptClearLog();
+          if (encryptCurrentMode === 'encrypt') {
+            const hasBds = encryptFileItems.some(it => it.file.name.toLowerCase().endsWith('.bds'));
+            const radio = document.querySelector('input[name="encryptType"][value="' + (hasBds ? 'bdiBdsSplit' : 'bdiOnly') + '"]');
+            if (radio && !radio.checked) { radio.checked = true; encryptLog('🧭 检测到' + (hasBds ? ' .bds 文件，已默认选择「区分加密 (.bds 破坏CD / .bdi 伪加密)」' : '纯 .bdi/.zip 文件，已默认选择「统一伪加密 (.bdi方式)」')); }
+            const renameChk = document.getElementById('encryptRename');
+            if (renameChk && !renameChk.checked) renameChk.checked = true;
+          }
+          renderEncryptFileList();
+        }
         else { encryptLog('没有新增有效文件'); }
       }
       function clearEncryptAll() { if (encryptFileItems.length === 0) return;
@@ -6864,8 +6973,7 @@
 
       clearLog();
       updateFileStatus(null);
-      extractResult.classList.remove('show');
-      audioReplaceArea.style.display = 'none';
+            audioReplaceArea.style.display = 'none';
       audioGenArea.style.display = 'none';
       skinReplacePackArea.style.display = 'none';
       audioReplaceNameRow.style.display = 'none';
