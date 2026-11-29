@@ -653,6 +653,7 @@
           <li>压缩新增模式选择：暴力压缩（默认）/ 无损压缩</li>
           <li>新增「图片质量」滑块和 PNG 误差扩散抖动</li>
           <li>修复暴力压缩下 demo.png 被改色的问题</li>
+          <li>demo.png 改为 JPG 内容压缩到最小体积，文件名保持 demo.png</li>
           <li>修复「下载为 zip」：单包直接输出，多包改后缀后打包</li>
           <li>压缩日志显示压缩前后体积</li>
           <li>修复样式表特殊文件头改坏编码的问题</li>
@@ -3044,6 +3045,7 @@
             }
 
             if (doReplaceDemo && customDemoBlob) {
+              if (!customDemoCompressedBlob) await compressCustomDemo();
               const newDemoBlob = customDemoCompressedBlob || customDemoBlob;
               await replaceDemoInZipStrict(zip, newDemoBlob);
               log(`✅ [${idx+1}/${workingFiles.length}] 已替换 demo.png`);
@@ -3688,9 +3690,35 @@
       }
 
       async function compressDemoPng(imageData) {
-        const maxSize = 350 * 1024;
-        /* 画质优先：demo.png 同样走色差门控，压不进 350KB 就保留颜色，不再强制降色 */
-        return await compressPNG(imageData, 'demo.png', 1.0, maxSize, false);
+        /* demo.png 一律走 JPG 内容压缩：逐档降质量取最小体积，色差门控保住肉眼颜色，文件名仍为 demo.png */
+        try {
+          const blob = new Blob([imageData], { type: 'image/png' });
+          const bitmap = await createImageBitmap(blob);
+          const canvas = document.createElement('canvas');
+          canvas.width = bitmap.width; canvas.height = bitmap.height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(bitmap, 0, 0);
+          const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          let best = null, bestSize = Infinity, bestQ = null;
+          for (const q of [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1]) {
+            const jpg = dataURLtoArrayBuffer(canvas.toDataURL('image/jpeg', q));
+            const jpegBitmap = await createImageBitmap(new Blob([jpg], { type: 'image/jpeg' }));
+            const jcanvas = document.createElement('canvas');
+            jcanvas.width = jpegBitmap.width; jcanvas.height = jpegBitmap.height;
+            const jctx = jcanvas.getContext('2d');
+            jctx.drawImage(jpegBitmap, 0, 0);
+            const jdata = jctx.getImageData(0, 0, jcanvas.width, jcanvas.height).data;
+            if (pngRmseBetween(img.data, jdata) > 2) break;
+            best = jpg; bestSize = jpg.byteLength; bestQ = q;
+          }
+          if (!best) {
+            best = dataURLtoArrayBuffer(canvas.toDataURL('image/jpeg', 0.9));
+            bestQ = 0.9;
+          }
+          log('🖼 demo.png 改用 JPG 内容（质量 ' + bestQ + '）：' + fmtSize(imageData.byteLength) + ' → ' + fmtSize(best.byteLength));
+          return best;
+        } catch (e) {}
+        return await compressPNG(imageData, 'demo.png', 1.0, 350 * 1024, false);
       }
 
       function pngRmseThreshold(quality) {
@@ -4190,6 +4218,7 @@
         replaceDemoOnlyBtn.textContent = '⏳ 替换中...';
         clearLog();
         log('🖼️ 仅替换 demo.png');
+        if (customDemoBlob && !customDemoCompressedBlob) await compressCustomDemo();
         const newDemoBlob = customDemoCompressedBlob || customDemoBlob;
         const outputs = [];
         for (let idx = 0; idx < files.length; idx++) {
