@@ -604,7 +604,7 @@
 
       <div class="action-row">
         <button class="action-btn compress" id="compressBtn" disabled>🗜️ 压缩图片</button>
-        <button class="action-btn" id="convertBtn" disabled>⚡ 转换并下载</button>
+        <button class="action-btn" id="convertBtn" disabled>⚡ 转换并下载（自动识别）</button>
       </div>
 
       <div class="mini-row">
@@ -2903,12 +2903,11 @@
         if (!files || files.length === 0) { alert('请先上传皮肤包文件'); return; }
         const doMark = false; /* 打标已移至「🔏 字体打标」页签 */
         const doReplaceDemo = optReplaceDemo.checked && customDemoBlob;
-        const doConvert = optConvert.checked && (currentMode === 'bds2bdi' || currentMode === 'bdi2bds');
+        const doConvert = optConvert.checked;
         const doCompress = optCompress.checked;
         const doDeleteHintPop = optDeleteHintPop.checked;
         if (!doMark && !doReplaceDemo && !doConvert && !doCompress && !doDeleteHintPop) { alert('请至少勾选一个有效操作'); return; }
         if (doReplaceDemo && !customDemoBlob) { alert('勾选了替换demo但未上传图片'); return; }
-        if (doConvert && currentMode !== 'bds2bdi' && currentMode !== 'bdi2bds') { alert('当前模式不支持转换'); return; }
         executeSelectedBtn.disabled = true;
         executeSelectedBtn.textContent = '⏳ 处理中...';
         clearLog();
@@ -3056,11 +3055,16 @@
               log(`✅ [${idx+1}/${workingFiles.length}] 已删除 hint1.pop（任意路径 port/land 下）`);
             }
 
-            if (doConvert && (currentMode === 'bds2bdi' || currentMode === 'bdi2bds')) {
-              const outZip = await processZipCommonStrict(zip);
+            if (doConvert) {
+              const platform = detectSkinPlatform(zip);
+              let convMode;
+              if (platform === 'ios') { convMode = 'bdi2bds'; log('🔍 ' + file.name + '：识别为 iOS 包 → 转安卓'); }
+              else if (platform === 'android') { convMode = 'bds2bdi'; log('🔍 ' + file.name + '：识别为安卓包 → 转 iOS'); }
+              else { convMode = (currentMode === 'bds2bdi') ? 'bds2bdi' : 'bdi2bds'; log('⚠️ ' + file.name + '：构造无法识别，按当前页签方向转换'); }
+              const outZip = await processZipCommonStrict(zip, convMode);
               removeGSCopyrightFromZip(outZip, log);
               let outBlob = await outZip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 1 } });
-              const outExt = currentMode === 'bds2bdi' ? 'bdi' : 'bds';
+              const outExt = convMode === 'bds2bdi' ? 'bdi' : 'bds';
               const baseName = file.name.replace(/\.(bds|bdi|zip)$/i, '');
               const outName = applyTimeStampToName(baseName + '.' + outExt);
               const outFile = new File([outBlob], outName, { type: 'application/zip' });
@@ -3461,8 +3465,23 @@
         return zip;
       }
 
-      async function processZipCommonStrict(zip) {
-        await ensureAudioComplement(zip, currentMode === 'bdi2bds', log);
+      /* 根据包内构造自动判断安卓/iOS：skin/ 目录开头为 iOS，根目录 light/dark 为安卓 */
+      function detectSkinPlatform(zip) {
+        const paths = Object.keys(zip.files).filter(k => !zip.files[k].dir).map(k => k.replace(/^\.\//, '').replace(/^\//, ''));
+        let hasIos = false, hasAndroid = false;
+        for (const p of paths) {
+          if (isMacMetadata(p) || isGSCopyrightFile(p)) continue;
+          if (/^skin\/(light|dark)\//i.test(p) || /^skin\/Info\.txt$/i.test(p)) { hasIos = true; }
+          else if (/^(light|dark)\//i.test(p) || /^Info\.txt$/i.test(p)) { hasAndroid = true; }
+        }
+        if (hasIos && !hasAndroid) return 'ios';
+        if (hasAndroid && !hasIos) return 'android';
+        return null;
+      }
+
+      async function processZipCommonStrict(zip, mode) {
+        const convMode = mode || currentMode;
+        await ensureAudioComplement(zip, convMode === 'bdi2bds', log);
 
         const outZip = new JSZip();
         const allFiles = Object.keys(zip.files).filter(k => !zip.files[k].dir);
@@ -3483,7 +3502,7 @@
             const segments = originPath.split('/').map(s => s.toLowerCase());
             const isRootLevel = segments.length === 1;
 
-            if (currentMode === 'bds2bdi') {
+            if (convMode === 'bds2bdi') {
               if (isRootLevel) {
                 outZip.file('skin/demo.png', await entry.async('blob'));
               }
@@ -3500,7 +3519,7 @@
           let inLight = false, inDark = false;
           let relativePath = originPath;
 
-          if (currentMode === 'bds2bdi') {
+          if (convMode === 'bds2bdi') {
             if (originPath.match(/\/?light\//i)) { inLight = true; relativePath = originPath.replace(/^.*?light\//, ''); }
             else if (originPath.match(/\/?dark\//i)) { inDark = true; relativePath = originPath.replace(/^.*?dark\//, ''); }
             else if (originPath.match(/\/?skin\/light\//i)) { inLight = true; relativePath = originPath.replace(/^.*?skin\/light\//, ''); }
@@ -3542,7 +3561,7 @@
               outZip.file(targetPath, data);
             }
 
-          } else if (currentMode === 'bdi2bds') {
+          } else if (convMode === 'bdi2bds') {
             if (originPath.match(/\/?skin\/light\//i)) { inLight = true; relativePath = originPath.replace(/^.*?skin\/light\//i, ''); }
             else if (originPath.match(/\/?skin\/dark\//i)) { inDark = true; relativePath = originPath.replace(/^.*?skin\/dark\//i, ''); }
             else if (originPath.match(/\/?light\//i)) { inLight = true; relativePath = originPath.replace(/^.*?light\//i, ''); }
@@ -4269,20 +4288,25 @@
         convertBtn.disabled = true;
         convertBtn.textContent = '⏳ 处理中...';
         clearLog();
-        log('🚀 开始转换 ' + (currentMode === 'bds2bdi' ? '安卓→iOS' : 'iOS→安卓'));
-        const outExt = currentMode === 'bds2bdi' ? 'bdi' : 'bds';
+        log('🚀 开始转换（自动识别安卓/iOS，逐包判断方向）');
 
         const outputs = [];
 
         for (let idx = 0; idx < filesToProcess.length; idx++) {
           const file = filesToProcess[idx];
-          const baseName = file.name.replace(/\.(bds|bdi|zip)$/i, '');
-          const outFileName = baseName + '.' + outExt;
           try {
             const arrayBuffer = await file.arrayBuffer();
             const zip = await JSZip.loadAsync(arrayBuffer);
+            const platform = detectSkinPlatform(zip);
+            let mode;
+            if (platform === 'ios') { mode = 'bdi2bds'; log('🔍 ' + file.name + '：识别为 iOS 包 → 转安卓'); }
+            else if (platform === 'android') { mode = 'bds2bdi'; log('🔍 ' + file.name + '：识别为安卓包 → 转 iOS'); }
+            else { mode = (currentMode === 'bds2bdi') ? 'bds2bdi' : 'bdi2bds'; log('⚠️ ' + file.name + '：构造无法识别，按当前页签方向转换'); }
+            const outExt = mode === 'bds2bdi' ? 'bdi' : 'bds';
+            const baseName = file.name.replace(/\.(bds|bdi|zip)$/i, '');
+            const outFileName = baseName + '.' + outExt;
             removeGSCopyrightFromZip(zip, log);
-            const outZip = await processZipCommonStrict(zip);
+            const outZip = await processZipCommonStrict(zip, mode);
             removeGSCopyrightFromZip(outZip, log);
             let outBlob = await outZip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 1 } });
             let finalFile = new File([outBlob], outFileName);
