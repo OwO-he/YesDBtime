@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>自动解密★百度输入法工具</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/upng-js@2.1.0/UPNG.js"></script>
@@ -444,63 +445,63 @@
 </head><body>
   <div class="toast-container" id="toastContainer"></div>
   <div class="card">
-    <h1>⌨️ 自动解密★百度输入法工具</h1>
+    <h1><i class="fa-solid fa-keyboard"></i> 自动解密★百度输入法工具</h1>
 
     <div class="main-tabs" id="mainTabs">
-      <button class="main-tab active" data-section="skin">🎨 皮肤工具</button>
-      <button class="main-tab" data-section="encrypt">🔐 加密/解密</button>
-      <button class="main-tab" data-section="editor">📝 文本编辑</button>
-      <button class="main-tab" data-section="rongcai">🌈 融彩转换</button>
-      <button class="main-tab" data-section="mark">🔏 字体打标</button>
+      <button class="main-tab active" data-section="skin"><i class="fa-solid fa-palette"></i> 皮肤工具</button>
+      <button class="main-tab" data-section="encrypt"><i class="fa-solid fa-lock"></i> 加密/解密</button>
+      <button class="main-tab" data-section="editor"><i class="fa-solid fa-pen-to-square"></i> 文本编辑</button>
+      <button class="main-tab" data-section="rongcai"><i class="fa-solid fa-rainbow"></i> 融彩转换</button>
+      <button class="main-tab" data-section="mark"><i class="fa-solid fa-pen-nib"></i> 字体打标</button>
     </div>
 
     <div class="section active" id="sectionSkin">
       <div class="compress-options">
-        <label><input type="radio" name="compressMode" value="brute" checked> 🗜️ 暴力压缩</label>
-        <label><input type="radio" name="compressMode" value="lossless"> 🎨 无损压缩</label>
-        <label>🖼️ 图片质量: <input type="range" id="imgQuality" value="90" min="30" max="100" style="width:90px;vertical-align:middle;"> <span id="imgQualityVal">90%</span></label>
+        <label><input type="radio" name="compressMode" value="brute" checked> <i class="fa-solid fa-compress"></i> 暴力压缩</label>
+        <label><input type="radio" name="compressMode" value="lossless"> <i class="fa-solid fa-palette"></i> 无损压缩</label>
+        <label><i class="fa-solid fa-image"></i> 图片质量: <input type="range" id="imgQuality" value="90" min="30" max="100" style="width:90px;vertical-align:middle;"> <span id="imgQualityVal">90%</span></label>
         <label>目标压缩率: <input type="number" id="targetCompressRate" value="65" min="30" max="90">%</label>
         <label>单张最大: <input type="number" id="maxImageSize" value="200" min="50" max="500">KB</label>
       </div>
 
       <div class="mode-tabs" id="modeTabs">
-        <button class="mode-tab active" data-mode="bdi2bds">📱 iOS → 安卓</button>
-        <button class="mode-tab" data-mode="bds2bdi">📱 安卓 → iOS</button>
-        <button class="mode-tab" data-mode="audioExtract">🎵 提取音效</button>
-        <button class="mode-tab" data-mode="audioConvert">🔄 音效转换</button>
-        <button class="mode-tab" data-mode="audioReplace">🔊 替换音效</button>
-        <button class="mode-tab" data-mode="audioGen">🎼 生成aj音效</button>
-        <button class="mode-tab" data-mode="skinReplace">🧩 皮肤替换包</button>
+        <button class="mode-tab active" data-mode="bdi2bds"><i class="fa-solid fa-mobile-screen"></i> iOS → 安卓</button>
+        <button class="mode-tab" data-mode="bds2bdi"><i class="fa-solid fa-mobile-screen"></i> 安卓 → iOS</button>
+        <button class="mode-tab" data-mode="audioExtract"><i class="fa-solid fa-music"></i> 提取音效</button>
+        <button class="mode-tab" data-mode="audioConvert"><i class="fa-solid fa-rotate"></i> 音效转换</button>
+        <button class="mode-tab" data-mode="audioReplace"><i class="fa-solid fa-volume-high"></i> 替换音效</button>
+        <button class="mode-tab" data-mode="audioGen"><i class="fa-solid fa-music"></i> 生成aj音效</button>
+        <button class="mode-tab" data-mode="skinReplace"><i class="fa-solid fa-puzzle-piece"></i> 皮肤替换包</button>
       </div>
 
       <div id="markToolWrap">
       <div class="mark-inline-row">
-        <label>🔒 隐形标记 <span style="font-weight:400;color:var(--text-light);font-size:12px;">(微信号/QQ)</span></label>
+        <label><i class="fa-solid fa-lock"></i> 隐形标记 <span style="font-weight:400;color:var(--text-light);font-size:12px;">(微信号/QQ)</span></label>
         <input type="text" id="markText" placeholder="填写标记内容，不填则不打标" maxlength="120">
-        <button class="mark-inline-btn mark-write" id="btnMark" disabled>✍️ 写入标记</button>
-        <button class="mark-inline-btn mark-check" id="btnCheck">🔍 查验标记</button>
-        <button class="mark-inline-btn mark-download" id="btnDownloadMarked" disabled>📥 下载</button>
-        <button class="mark-inline-btn mark-download" id="btnDownloadMarkedZip" disabled>📦 下载为 zip</button>
-        <span class="mark-status" id="markStatus">⏳ 等待文件</span>
+        <button class="mark-inline-btn mark-write" id="btnMark" disabled><i class="fa-solid fa-pen"></i> 写入标记</button>
+        <button class="mark-inline-btn mark-check" id="btnCheck"><i class="fa-solid fa-magnifying-glass"></i> 查验标记</button>
+        <button class="mark-inline-btn mark-download" id="btnDownloadMarked" disabled><i class="fa-solid fa-download"></i> 下载</button>
+        <button class="mark-inline-btn mark-download" id="btnDownloadMarkedZip" disabled><i class="fa-solid fa-box"></i> 下载为 zip</button>
+        <span class="mark-status" id="markStatus"><i class="fa-solid fa-hourglass-half"></i> 等待文件</span>
         <label style="display:flex;align-items:center;gap:6px;margin-left:auto;font-weight:500;color:var(--text-secondary);font-size:14px;cursor:pointer;">
           <input type="checkbox" id="optTimeStamp" style="width:16px;height:16px;accent-color:var(--color-accent);cursor:pointer;">
-          ⏱️ 时间输出
+          <i class="fa-solid fa-stopwatch"></i> 时间输出
         </label>
       </div>
       <div class="mark-result-inline" id="checkResult">
-        <strong>📋 查验结果：</strong>
+        <strong><i class="fa-solid fa-clipboard"></i> 查验结果：</strong>
         <span id="resultContent"></span>
       </div>
       </div>
 
       <label style="display:flex;align-items:center;gap:6px;margin:6px 0 2px;font-weight:500;color:var(--text-secondary);font-size:14px;cursor:pointer;">
-        <input type="checkbox" id="continueAddFiles" checked> ➕ 继续添加
+        <input type="checkbox" id="continueAddFiles" checked> <i class="fa-solid fa-plus"></i> 继续添加
       </label>
-      <button class="action-btn secondary" id="clearFilesBtn" style="margin:0 0 6px;" disabled>🗑️ 清空文件</button>
+      <button class="action-btn secondary" id="clearFilesBtn" style="margin:0 0 6px;" disabled><i class="fa-solid fa-trash-can"></i> 清空文件</button>
 
       <!-- 区域一：皮肤包导入区，无论是哪个模式永远显示 -->
       <div class="upload-area" id="dropZone">
-        <div class="upload-icon" id="uploadIcon">📂</div>
+        <div class="upload-icon" id="uploadIcon"><i class="fa-solid fa-folder-open"></i></div>
         <div class="upload-text" id="uploadText">点击或拖拽上传皮肤包</div>
         <div class="upload-hint" id="uploadHint">支持 .bds / .bdi / .zip</div>
         <input type="file" id="fileInput" multiple style="display:none;">
@@ -517,11 +518,11 @@
       </div>
 
       <div class="action-row" style="margin-top: 4px;">
-        <button class="action-btn secondary" id="continueEditBtn" style="background: #e8f0fe; color: #1a4c8c; border: 1px solid #a8c7fa;" disabled>🔄 继续编辑（将当前结果导入所有工具）</button>
+        <button class="action-btn secondary" id="continueEditBtn" style="background: #e8f0fe; color: #1a4c8c; border: 1px solid #a8c7fa;" disabled><i class="fa-solid fa-rotate"></i> 继续编辑（将当前结果导入所有工具）</button>
       </div>
 
       <div id="audioReplaceArea" class="audio-replace-area" style="display:none;">
-        <div class="upload-icon">🎵</div>
+        <div class="upload-icon"><i class="fa-solid fa-music"></i></div>
         <div class="upload-text">点击或拖拽上传音效包 (支持 .zip / .bdi / .bds)</div>
         <div class="upload-hint">内含 .aiff / .ogg 音效文件</div>
         <input type="file" id="audioReplaceInput" style="display:none;">
@@ -534,7 +535,7 @@
 
       <!-- 区域二：直接导入音频或ZIP音频包（选了生成模式就显示） -->
       <div id="audioGenArea" class="audio-replace-area" style="display:none;">
-        <div class="upload-icon">🎼</div>
+        <div class="upload-icon"><i class="fa-solid fa-music"></i></div>
         <div class="upload-text">点击或拖拽上传音频文件或音频包 (可多选)</div>
         <div class="upload-hint">支持单独音频 .mp3 / .wav / .ogg / .aiff / .m4a / .flac / .aac 或 .zip 音频包</div>
         <input type="file" id="audioGenInput" multiple style="display:none;">
@@ -548,7 +549,7 @@
 
       <!-- 区域三：皮肤替换包（选了皮肤替换包模式就显示） -->
       <div id="skinReplacePackArea" class="audio-replace-area" style="display:none;">
-        <div class="upload-icon">🧩</div>
+        <div class="upload-icon"><i class="fa-solid fa-puzzle-piece"></i></div>
         <div class="upload-text">点击或拖拽上传皮肤替换包 (.zip)</div>
         <div class="upload-hint">内含「日间」「夜间」文件夹里的图片和根目录 demo.png</div>
         <input type="file" id="skinReplacePackInput" accept=".zip" style="display:none;">
@@ -562,7 +563,7 @@
       <!-- 皮肤包内图片列表：预览 / 删除（皮肤替换包模式显示，默认折叠） -->
       <div id="skinImgPanel" style="display:none;margin:8px 0 0;padding:10px 12px;background:var(--bg-subtle);border-radius:12px;border:1px solid var(--border);">
         <div id="skinImgHeader" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;cursor:pointer;user-select:none;">
-          <span style="font-size:13px;font-weight:600;color:var(--text-main);">🖼️ 皮肤包内图片 <span id="skinImgToggle" style="font-size:11px;color:var(--text-light);">（点这里展开）</span></span>
+          <span style="font-size:13px;font-weight:600;color:var(--text-main);"><i class="fa-solid fa-image"></i> 皮肤包内图片 <span id="skinImgToggle" style="font-size:11px;color:var(--text-light);">（点这里展开）</span></span>
           <span id="skinImgSummary" style="font-size:12px;color:var(--text-light);"></span>
         </div>
         <div id="skinImgTip" style="margin-top:4px;font-size:11px;color:var(--text-light);display:none;">点图放大预览 · 点 ✕ 删除（日间/夜间同名同步）· 点 ↺ 恢复</div>
@@ -581,7 +582,7 @@
       </div>
 
       <div class="row">
-        <span class="row-label">🖼️ 替换 demo.png</span>
+        <span class="row-label"><i class="fa-solid fa-image"></i> 替换 demo.png</span>
         <div class="custom-demo">
           <label class="file-btn" id="demoUploadLabel" for="demoInput">选择图片</label>
           <input type="file" id="demoInput" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;">
@@ -596,27 +597,27 @@
       </div>
 
       <div class="operation-options" id="operationOptions">
-        <label><input type="checkbox" id="optReplaceDemo"> 🖼️ 替换 demo.png</label>
-        <label><input type="checkbox" id="optConvert"> ⚡ 转换格式（安卓↔iOS）</label>
-        <label><input type="checkbox" id="optCompress"> 🗜️ 压缩图片</label>
-        <label><input type="checkbox" id="optDeleteHintPop"> 🗑️ 删除 hint1.pop</label>
+        <label><input type="checkbox" id="optReplaceDemo"> <i class="fa-solid fa-image"></i> 替换 demo.png</label>
+        <label><input type="checkbox" id="optConvert"> <i class="fa-solid fa-bolt"></i> 转换格式（安卓↔iOS）</label>
+        <label><input type="checkbox" id="optCompress"> <i class="fa-solid fa-compress"></i> 压缩图片</label>
+        <label><input type="checkbox" id="optDeleteHintPop"> <i class="fa-solid fa-trash-can"></i> 删除 hint1.pop</label>
       </div>
 
       <div class="action-row">
-        <button class="action-btn compress" id="compressBtn" disabled>🗜️ 压缩图片</button>
-        <button class="action-btn" id="convertBtn" disabled>⚡ 转换并下载（自动识别）</button>
+        <button class="action-btn compress" id="compressBtn" disabled><i class="fa-solid fa-compress"></i> 压缩图片</button>
+        <button class="action-btn" id="convertBtn" disabled><i class="fa-solid fa-bolt"></i> 转换并下载（自动识别）</button>
       </div>
 
       <div class="mini-row">
-        <button class="action-btn secondary" id="replaceDemoOnlyBtn" disabled>🖼️ 仅替换demo.png</button>
-        <button class="action-btn secondary" id="downloadCompressedBtn" disabled>💾 下载压缩后文件</button>
-        <button class="action-btn replace-audio" id="replaceAudioBtn" disabled>🔊 替换音效并下载</button>
-        <button class="action-btn genaudio" id="genAudioBtn" style="display:none;" disabled>🎼 生成aj音效并下载</button>
-        <button class="action-btn replace-audio" id="skinReplaceBtn" style="display:none;" disabled>🧩 替换图片并下载</button>
+        <button class="action-btn secondary" id="replaceDemoOnlyBtn" disabled><i class="fa-solid fa-image"></i> 仅替换demo.png</button>
+        <button class="action-btn secondary" id="downloadCompressedBtn" disabled><i class="fa-solid fa-floppy-disk"></i> 下载压缩后文件</button>
+        <button class="action-btn replace-audio" id="replaceAudioBtn" disabled><i class="fa-solid fa-volume-high"></i> 替换音效并下载</button>
+        <button class="action-btn genaudio" id="genAudioBtn" style="display:none;" disabled><i class="fa-solid fa-music"></i> 生成aj音效并下载</button>
+        <button class="action-btn replace-audio" id="skinReplaceBtn" style="display:none;" disabled><i class="fa-solid fa-puzzle-piece"></i> 替换图片并下载</button>
       </div>
 
       <div class="action-row" id="audioReplaceNameRow" style="display:none;margin-top:6px;">
-        <input type="text" id="audioReplaceCustomName" placeholder="✏️ 输出文件名（不用写后缀，导入皮肤包后自动填入）" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);font-size:14px;background:var(--item-bg);color:var(--text-main);">
+        <input type="text" id="audioReplaceCustomName" placeholder="️ 输出文件名（不用写后缀，导入皮肤包后自动填入）" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);font-size:14px;background:var(--item-bg);color:var(--text-main);">
       </div>
 
       <div class="action-row" style="margin-top: 8px;">
@@ -624,28 +625,33 @@
       </div>
 
       <div class="action-row" style="margin-top: 8px;">
-        <button class="action-btn" id="universalZipBtn" style="background: linear-gradient(135deg, #34c77b, #1fa864);" disabled>📦 下载为 zip</button>
+        <button class="action-btn" id="universalZipBtn" style="background: linear-gradient(135deg, #34c77b, #1fa864);" disabled><i class="fa-solid fa-box"></i> 下载为 zip</button>
       </div>
 
       <div class="audio-row" id="audioRow">
-        <button class="action-btn audio" id="extractAudioBtn" disabled>🎵 提取所有音效</button>
+        <button class="action-btn audio" id="extractAudioBtn" disabled><i class="fa-solid fa-music"></i> 提取所有音效</button>
         <div class="audio-direction">
           <select id="convertModeSelect">
-            <option value="fast">⚡ 快速模式（只改后缀）</option>
-            <option value="full">🔬 完整转换（真转码）</option>
+            <option value="fast">快速模式（只改后缀）</option>
+            <option value="full">完整转换（真转码）</option>
           </select>
           <select id="audioConvertDirection">
-            <option value="aiff2ogg">🎵 AIFF → OGG</option>
-            <option value="ogg2aiff">🎵 OGG → AIFF</option>
+            <option value="aiff2ogg">AIFF → OGG</option>
+            <option value="ogg2aiff">OGG → AIFF</option>
           </select>
-          <button class="action-btn audio" id="convertAudioBtn" disabled>🔄 转换并下载</button>
+          <button class="action-btn audio" id="convertAudioBtn" disabled><i class="fa-solid fa-rotate"></i> 转换并下载</button>
         </div>
       </div>
 
 
     <details style="margin:14px 0 4px;padding:0;background:var(--bg-subtle);border-radius:14px;border:1px solid rgba(0,0,0,0.06);overflow:hidden;">
-      <summary style="padding:10px 16px;font-size:0.82rem;font-weight:600;color:var(--text-main);cursor:pointer;user-select:none;list-style-position:inside;">📜 更新日志</summary>
+      <summary style="padding:10px 16px;font-size:0.82rem;font-weight:600;color:var(--text-main);cursor:pointer;user-select:none;list-style-position:inside;"><i class="fa-solid fa-scroll"></i> 更新日志</summary>
       <div style="padding:2px 16px 12px;font-size:0.76rem;color:var(--text-light);line-height:1.7;">
+        <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">v4.35 · 2026-11-29</p>
+        <ul style="margin:2px 0 8px;padding-left:18px;">
+          <li>转换自动识别包内构造是安卓还是 iOS，无需手动选方向</li>
+          <li>打标成功后自动清空输入框，可直接继续打标</li>
+        </ul>
         <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">v4.34 · 2026-11-29</p>
         <ul style="margin:2px 0 8px;padding-left:18px;">
           <li>加密新增「乱码命名」和「恢复命名」，对照表内嵌包内</li>
@@ -690,7 +696,7 @@
 
     <div class="section" id="sectionEditor">
       <div class="text-editor-panel" id="textEditorPanel">
-        <div class="text-editor-title">📝 文本编辑器 (Info.txt / default.css)</div>
+        <div class="text-editor-title"><i class="fa-solid fa-pen-to-square"></i> 文本编辑器 (Info.txt / default.css)</div>
         <div class="text-editor-file-bar">
           <select id="editorPackageSelect">
             <option value="">-- 请先上传皮肤包 --</option>
@@ -698,11 +704,11 @@
           <select id="editorFileSelect">
             <option value="">-- 请先选包 --</option>
           </select>
-          <button class="text-editor-btn save-btn" id="editorSaveBtn" disabled>💾 保存并下载当前包</button>
-          <button class="text-editor-btn save-btn" id="editorSaveZipBtn" disabled>📦 保存为 zip</button>
-          <button class="text-editor-btn pack-btn" id="editorPackAllBtn" disabled>📦 打包下载（全部）</button>
-          <button class="text-editor-btn pack-edited-btn" id="editorPackEditedBtn" disabled>📦 打包下载（仅编辑过的）</button>
-          <span class="editor-status" id="editorStatus">⏳ 等待加载</span>
+          <button class="text-editor-btn save-btn" id="editorSaveBtn" disabled><i class="fa-solid fa-floppy-disk"></i> 保存并下载当前包</button>
+          <button class="text-editor-btn save-btn" id="editorSaveZipBtn" disabled><i class="fa-solid fa-box"></i> 保存为 zip</button>
+          <button class="text-editor-btn pack-btn" id="editorPackAllBtn" disabled><i class="fa-solid fa-box"></i> 打包下载（全部）</button>
+          <button class="text-editor-btn pack-edited-btn" id="editorPackEditedBtn" disabled><i class="fa-solid fa-box"></i> 打包下载（仅编辑过的）</button>
+          <span class="editor-status" id="editorStatus"><i class="fa-solid fa-hourglass-half"></i> 等待加载</span>
         </div>
         <div class="editor-container">
           <div class="editor-wrap">
@@ -722,7 +728,7 @@
         </div>
         <div class="editor-color-bar" style="margin-top:8px;background:var(--bg-subtle);border:1px solid rgba(0,0,0,0.06);border-radius:10px;overflow:hidden;">
           <div id="colorBarToggle" style="display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;user-select:none;">
-            <span style="font-size:13px;font-weight:600;color:var(--text-main);">🎨 颜色盘</span>
+            <span style="font-size:13px;font-weight:600;color:var(--text-main);"><i class="fa-solid fa-palette"></i> 颜色盘</span>
             <span id="colorCurrentBox" style="display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border:1px solid rgba(0,0,0,0.12);border-radius:8px;background:var(--bg-card);cursor:pointer;font-size:12px;font-family:monospace;" title="点击复制色值">
               <span id="colorCurrentChip" style="display:inline-block;width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,0.15);background:#ffffff;"></span><span id="colorCurrentHex">FFFFFF</span>
             </span>
@@ -759,8 +765,8 @@
               </div>
             </div>
             <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;">
-              <button class="find-btn" id="colorCopyBtn">📋 复制色值</button>
-              <button class="find-btn" id="colorPickImgBtn">🖼️ 导入图片吸色</button>
+              <button class="find-btn" id="colorCopyBtn"><i class="fa-solid fa-clipboard"></i> 复制色值</button>
+              <button class="find-btn" id="colorPickImgBtn"><i class="fa-solid fa-image"></i> 导入图片吸色</button>
               <input type="file" id="colorImgInput" accept="image/*" style="display:none;">
             </div>
             <div id="colorImgArea" style="display:none;margin-top:8px;text-align:center;">
@@ -769,7 +775,7 @@
                 <div id="colorPickRing" style="display:none;position:absolute;width:30px;height:30px;border-radius:50%;border:3px solid #FFFFFF;box-shadow:0 0 0 1px rgba(0,0,0,0.35),0 2px 6px rgba(0,0,0,0.35);transform:translate(-50%,-50%);pointer-events:none;"></div>
                 <div id="colorPickRingLabel" style="display:none;position:absolute;transform:translateX(-50%);padding:1px 7px;border-radius:7px;background:rgba(0,0,0,0.65);color:#FFFFFF;font-size:11px;font-family:monospace;pointer-events:none;white-space:nowrap;"></div>
               </div>
-              <div style="font-size:11px;color:var(--text-light);margin-top:4px;">点击或按住拖动吸色，圆环跟随手指移动，选好后点「📋 复制色值」复制</div>
+              <div style="font-size:11px;color:var(--text-light);margin-top:4px;">点击或按住拖动吸色，圆环跟随手指移动，选好后点「<i class="fa-solid fa-clipboard"></i> 复制色值」复制</div>
             </div>
           </div>
         </div>
@@ -778,9 +784,9 @@
 
     <div class="section" id="sectionMark">
     <div class="font-section">
-      <div class="font-section-title">🔤 字体溯源打标 (TTF/OTF)</div>
+      <div class="font-section-title"><i class="fa-solid fa-font"></i> 字体溯源打标 (TTF/OTF)</div>
       <div class="font-upload-area" id="fontDropZone">
-        <div class="upload-icon">📝</div>
+        <div class="upload-icon"><i class="fa-solid fa-pen-to-square"></i></div>
         <div class="upload-text">点击或拖拽上传字体文件</div>
         <div class="upload-hint">支持 .ttf / .otf (可批量)</div>
         <input type="file" id="fontFileInput" multiple accept=".ttf,.otf,.TTF,.OTF">
@@ -790,16 +796,16 @@
         <span class="font-badge" id="fontFileSize">0 KB</span>
       </div>
       <div class="trace-row" style="margin-top: 8px;">
-        <label for="fontTraceInput">🔍 字体溯源标记 <span style="font-weight:400;color:var(--text-light);">(选填)</span></label>
+        <label for="fontTraceInput"><i class="fa-solid fa-magnifying-glass"></i> 字体溯源标记 <span style="font-weight:400;color:var(--text-light);">(选填)</span></label>
         <input type="text" id="fontTraceInput" placeholder="填写QQ/微信号，不填则不打标" maxlength="120">
         <span class="trace-hint">填写后植入隐形标记</span>
       </div>
       <div class="action-row" style="margin-top: 8px;">
-        <button class="action-btn font" id="markFontBtn" disabled>🔏 字体打标并下载</button>
-        <button class="action-btn extract" id="extractFontTraceBtn">📋 读取字体秘标</button>
+        <button class="action-btn font" id="markFontBtn" disabled><i class="fa-solid fa-pen-nib"></i> 字体打标并下载</button>
+        <button class="action-btn extract" id="extractFontTraceBtn"><i class="fa-solid fa-clipboard"></i> 读取字体秘标</button>
       </div>
       <div class="extract-result" id="fontExtractResult">
-        <strong>📋 字体秘标查验结果</strong>
+        <strong><i class="fa-solid fa-clipboard"></i> 字体秘标查验结果</strong>
         <pre id="fontExtractContent" style="margin-top:6px;font-size:13px;white-space:pre-wrap;word-break:break-all;"></pre>
       </div>
     </div>
@@ -807,9 +813,9 @@
 
     <div class="section" id="sectionEncrypt">
       <div class="mode-tabs" id="encryptModeTabs">
-        <button class="mode-tab active" data-encrypt-mode="encrypt">🔐 加密</button>
-        <button class="mode-tab" data-encrypt-mode="decrypt">🔓 解密</button>
-        <button class="mode-tab" data-encrypt-mode="restore">🔀 恢复命名</button>
+        <button class="mode-tab active" data-encrypt-mode="encrypt"><i class="fa-solid fa-lock"></i> 加密</button>
+        <button class="mode-tab" data-encrypt-mode="decrypt"><i class="fa-solid fa-lock-open"></i> 解密</button>
+        <button class="mode-tab" data-encrypt-mode="restore"><i class="fa-solid fa-shuffle"></i> 恢复命名</button>
       </div>
       <div class="encrypt-options" id="encryptOptionGroup">
         <label>
@@ -824,29 +830,29 @@
         </label>
         <label style="flex-basis:100%;">
           <input type="checkbox" id="encryptRename" checked>
-          <span style="font-weight:600;">🔀 乱码命名（防拆包替换）</span>
+          <span style="font-weight:600;"><i class="fa-solid fa-shuffle"></i> 乱码命名（防拆包替换）</span>
           <span style="font-weight:400;color:var(--text-light);">—— 加密时把 res 内图片和 til 改成随机乱码名，并同步更新样式表引用，不影响使用</span>
         </label>
       </div>
       <div class="upload-area" id="encryptDropZone">
-        <span class="upload-icon" id="encryptDropIcon">📂</span>
+        <span class="upload-icon" id="encryptDropIcon"><i class="fa-solid fa-folder-open"></i></span>
         <div class="upload-text">拖拽文件到这里，或 <span style="color:var(--color-accent);font-weight:600;">点击选择多个文件</span></div>
         <div class="upload-hint">支持 .zip .bds .bdi 批量上传（恢复命名模式可加对照表 .json）</div>
         <input type="file" id="encryptFileInput" accept=".zip,.bds,.bdi,.json,application/zip,application/octet-stream,application/x-zip-compressed,application/json" multiple>
       </div>
 
       <div class="action-row" style="margin-bottom: 8px;">
-        <button class="action-btn secondary" id="encryptContinueBtn" style="background: #e8f0fe; color: #1a4c8c; border: 1px solid #a8c7fa; flex: 0 1 auto;" disabled>📥 从“继续编辑”池导入文件</button>
+        <button class="action-btn secondary" id="encryptContinueBtn" style="background: #e8f0fe; color: #1a4c8c; border: 1px solid #a8c7fa; flex: 0 1 auto;" disabled><i class="fa-solid fa-download"></i> 从“继续编辑”池导入文件</button>
         <label style="display:flex;align-items:center;gap:6px;font-weight:500;color:var(--text-secondary);font-size:14px;cursor:pointer;flex:0 1 auto;">
-          <input type="checkbox" id="encryptZipExport"> 📦 导出为 zip 格式
+          <input type="checkbox" id="encryptZipExport"> <i class="fa-solid fa-box"></i> 导出为 zip 格式
         </label>
       </div>
 
       <div class="file-list" id="encryptFileList"></div>
       <div class="encrypt-file-actions">
-        <button class="action-btn encrypt-btn" id="encryptActionBtn" disabled>🔐 批量加密</button>
-        <button class="action-btn secondary" id="encryptDownloadAllBtn" disabled>📦 打包下载全部</button>
-        <button class="action-btn secondary" id="encryptClearBtn">🗑️ 清空</button>
+        <button class="action-btn encrypt-btn" id="encryptActionBtn" disabled><i class="fa-solid fa-lock"></i> 批量加密</button>
+        <button class="action-btn secondary" id="encryptDownloadAllBtn" disabled><i class="fa-solid fa-box"></i> 打包下载全部</button>
+        <button class="action-btn secondary" id="encryptClearBtn"><i class="fa-solid fa-trash-can"></i> 清空</button>
       </div>
       <div class="log-box" id="encryptLogBox"></div>
     </div>
@@ -868,29 +874,29 @@
       </div>
 
       <div class="upload-area" id="rongcaiDropBox">
-        <p style="margin-bottom: 6px; font-weight: 450;">📁 拖拽或批量导入 <strong>.bdi / .bds / .zip</strong> 到此处</p>
+        <p style="margin-bottom: 6px; font-weight: 450;"><i class="fa-solid fa-folder"></i> 拖拽或批量导入 <strong>.bdi / .bds / .zip</strong> 到此处</p>
         <input type="file" id="rongcaiFileInput" accept=".bdi,.bds,.zip,application/zip,application/octet-stream" multiple hidden>
         <button onclick="document.getElementById('rongcaiFileInput').click()" style="background:#2e3b4e; border:none; padding:8px 20px; border-radius:40px; color:#fff; font-weight:500; cursor:pointer;">选择文件 (支持多选)</button>
       </div>
 
       <div class="action-row" style="margin-bottom: 8px;">
-        <button class="action-btn secondary" id="rongcaiContinueBtn" style="background: #e8f0fe; color: #1a4c8c; border: 1px solid #a8c7fa; flex: 0 1 auto;" disabled>📥 从“继续编辑”池导入文件</button>
+        <button class="action-btn secondary" id="rongcaiContinueBtn" style="background: #e8f0fe; color: #1a4c8c; border: 1px solid #a8c7fa; flex: 0 1 auto;" disabled><i class="fa-solid fa-download"></i> 从“继续编辑”池导入文件</button>
       </div>
 
       <div class="action-row">
         <button class="action-btn rongcai" id="rongcaiProcBtn" disabled onclick="startProcess()">▶ 开始批量处理</button>
-        <button class="action-btn secondary" id="rongcaiDlBtn" disabled onclick="triggerDownload()">⬇ 下载全部结果</button>
+        <button class="action-btn secondary" id="rongcaiDlBtn" disabled onclick="triggerDownload()"><i class="fa-solid fa-download"></i> 下载全部结果</button>
         <label style="display:flex;align-items:center;gap:6px;font-weight:500;color:var(--text-secondary);font-size:14px;cursor:pointer;">
-          <input type="checkbox" id="rongcaiZipExport"> 📦 导出为 zip 格式
+          <input type="checkbox" id="rongcaiZipExport"> <i class="fa-solid fa-box"></i> 导出为 zip 格式
         </label>
         <label style="display:flex;align-items:center;gap:6px;font-weight:500;color:var(--text-secondary);font-size:14px;cursor:pointer;">
-          <input type="checkbox" id="rongcaiContinueAdd" checked> ➕ 继续添加（不覆盖）
+          <input type="checkbox" id="rongcaiContinueAdd" checked> <i class="fa-solid fa-plus"></i> 继续添加（不覆盖）
         </label>
-        <button class="action-btn secondary" id="rongcaiClearBtn" disabled>🗑️ 清空</button>
+        <button class="action-btn secondary" id="rongcaiClearBtn" disabled><i class="fa-solid fa-trash-can"></i> 清空</button>
         <span class="badge rongcai-badge" id="rongcaiStatusBadge">等待文件</span>
       </div>
       <div id="rongcaiStatusList" style="font-size:12px; margin-top:10px; max-height:150px; overflow-y:auto;"></div>
-      <div class="log-box" id="rongcaiLog">📋 日志区域 · 拖入文件开始</div>
+      <div class="log-box" id="rongcaiLog"><i class="fa-solid fa-clipboard"></i> 日志区域 · 拖入文件开始</div>
     </div>
 
 
@@ -1079,7 +1085,7 @@
       logFloatBtn.addEventListener('click', function() {
         logHidden = !logHidden;
         logBox.style.display = logHidden ? 'none' : '';
-        logFloatBtn.textContent = logHidden ? '📋' : '✕';
+        logFloatBtn.innerHTML = logHidden ? '<i class="fa-solid fa-clipboard"></i>' : '✕';
       });
       const demoInput = document.getElementById('demoInput');
       const demoPreview = document.getElementById('demoPreview');
@@ -1204,7 +1210,7 @@
           group.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
           const title = document.createElement('div');
           title.style.cssText = 'font-size:12px;font-weight:600;color:var(--text-sub);';
-          title.textContent = '📦 ' + file.name;
+          title.innerHTML = '<i class="fa-solid fa-box"></i> ' + file.name;
           group.appendChild(title);
           if (imgEntries.length === 0) {
             const empty = document.createElement('div');
@@ -1230,7 +1236,7 @@
                 const url = URL.createObjectURL(blob);
                 skinThumbUrls.push(url);
                 thumb.src = url;
-              } catch (e) { box.textContent = '⚠️'; }
+              } catch (e) { box.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>'; }
               thumb.onerror = () => { if (seq === skinImgRenderSeq) thumb.style.display = 'none'; };
               /* 点缩略图 = 大图预览 */
               box.addEventListener('click', async () => {
@@ -1409,7 +1415,7 @@
         editorFileSelect.disabled = true;
         editorSaveZipBtn.disabled = editorSaveBtn.disabled = true;
         editorPackEditedBtn.disabled = true;
-        editorStatus.textContent = '⏳ 等待加载';
+        editorStatus.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 等待加载';
         editorStatus.className = 'editor-status';
       }
 
@@ -1451,7 +1457,7 @@
         updateFileStatus(files);
         clearLog();
         log('🔄 已从共享池导入 ' + files.length + ' 个文件（来源：' + sharedFiles[0].source + ' 等）');
-        markStatus.textContent = '📁 ' + files.length + ' 个文件';
+        markStatus.innerHTML = '<i class="fa-solid fa-folder"></i> ' + files.length + ' 个文件';
         markStatus.className = 'mark-status';
         log('🔒 标记系统已就绪');
         clearEditorSessions();
@@ -1840,7 +1846,7 @@
         logBox.scrollTop = logBox.scrollHeight;
         if (logHidden) { logBox.style.display = 'none'; }
         logFloatBtn.style.display = 'flex';
-        logFloatBtn.textContent = logHidden ? '📋' : '✕';
+        logFloatBtn.innerHTML = logHidden ? '<i class="fa-solid fa-clipboard"></i>' : '✕';
       }
       function clearLog() { logBox.innerHTML = ''; logFloatBtn.style.display = 'none'; logHidden = true; }
 
@@ -1939,7 +1945,7 @@
             genAudioBtn.disabled = false;
           }
           
-          markStatus.textContent = '📁 ' + files.length + ' 个文件';
+          markStatus.innerHTML = '<i class="fa-solid fa-folder"></i> ' + files.length + ' 个文件';
           markStatus.className = 'mark-status';
 
           const prevPkg = editorPackageSelect.value;
@@ -1987,7 +1993,7 @@
             genAudioBtn.disabled = audioGenFiles.length === 0;
           }
           
-          markStatus.textContent = '⏳ 等待文件';
+          markStatus.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 等待文件';
           markStatus.className = 'mark-status';
           editorPackageSelect.innerHTML = '<option value="">-- 请先上传皮肤包 --</option>';
           clearEditorSessions();
@@ -2054,7 +2060,7 @@
           editorSaveZipBtn.disabled = editorSaveBtn.disabled = true;
           editorTextarea.value = '';
           editorHighlight.innerHTML = '';
-          editorStatus.textContent = '📄 已选包：' + fileNameStr + '，请选择包内文件';
+          editorStatus.innerHTML = '<i class="fa-solid fa-file"></i> 已选包：' + fileNameStr + '，请选择包内文件';
           editorStatus.className = 'editor-status';
         }
       });
@@ -2065,7 +2071,7 @@
           editorSaveZipBtn.disabled = editorSaveBtn.disabled = true;
           editorTextarea.value = '';
           editorHighlight.innerHTML = '';
-          editorStatus.textContent = '📄 已选包：' + editorActiveFileName + '，请选择包内文件';
+          editorStatus.innerHTML = '<i class="fa-solid fa-file"></i> 已选包：' + editorActiveFileName + '，请选择包内文件';
           editorStatus.className = 'editor-status';
           return;
         }
@@ -2115,7 +2121,7 @@
           editorSaveZipBtn.disabled = editorSaveBtn.disabled = false;
 
           const le = session.lineEndings[filePath] === 'crlf' ? 'CRLF' : 'LF';
-          editorStatus.textContent = '📄 ' + fileNameStr + ' / ' + filePath + ' [' + le + ']' + (session.edited ? '（已编辑）' : '');
+          editorStatus.innerHTML = '<i class="fa-solid fa-file"></i> ' + fileNameStr + ' / ' + filePath + ' [' + le + ']' + (session.edited ? '（已编辑）' : '');
           editorStatus.className = 'editor-status done';
 
           currentSearchMatches = [];
@@ -2169,7 +2175,7 @@
             session.edited = true;
             refreshPackEditedBtn();
           }
-          editorStatus.textContent = '💾 已自动保存到内存';
+          editorStatus.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> 已自动保存到内存';
           editorStatus.className = 'editor-status done';
         }
       }
@@ -2529,7 +2535,7 @@
         if (!searchText) {
           currentSearchMatches = [];
           currentSearchIndex = -1;
-          editorStatus.textContent = '⚠️ 请输入查找内容';
+          editorStatus.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> 请输入查找内容';
           editorStatus.className = 'editor-status error';
           return false;
         }
@@ -2545,7 +2551,7 @@
           pos = idx + 1;
         }
         if (currentSearchMatches.length === 0) {
-          editorStatus.textContent = '🔍 未找到 "' + searchText + '"';
+          editorStatus.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> 未找到 "' + searchText + '"';
           editorStatus.className = 'editor-status error';
           currentSearchIndex = -1;
           return false;
@@ -2566,7 +2572,7 @@
         editorTextarea.blur();
         editorTextarea.scrollTop = Math.max(0, (lines - 3) * lineHeight);
         renderHighlight();
-        editorStatus.textContent = '🔍 第 ' + (index + 1) + '/' + currentSearchMatches.length + ' 处';
+        editorStatus.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> 第 ' + (index + 1) + '/' + currentSearchMatches.length + ' 处';
         editorStatus.className = 'editor-status done';
       }
 
@@ -2578,7 +2584,7 @@
           if (buildSearchMatches()) {
             currentSearchIndex = 0;
             renderHighlight();
-            editorStatus.textContent = '🔍 共找到 ' + currentSearchMatches.length + ' 处';
+            editorStatus.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> 共找到 ' + currentSearchMatches.length + ' 处';
             editorStatus.className = 'editor-status done';
           } else {
             renderHighlight();
@@ -2619,7 +2625,7 @@
         const newContent = content.slice(0, start) + replaceText + content.slice(end);
         editorTextarea.value = newContent;
         commitEditorContent();
-        editorStatus.textContent = '🔄 已替换 1 处';
+        editorStatus.innerHTML = '<i class="fa-solid fa-rotate"></i> 已替换 1 处';
         editorStatus.className = 'editor-status done';
         const oldIndex = currentSearchIndex;
         buildSearchMatches();
@@ -2645,7 +2651,7 @@
         const newContent = content.replace(regex, replaceText);
         editorTextarea.value = newContent;
         commitEditorContent();
-        editorStatus.textContent = '🔄 已替换 ' + count + ' 处';
+        editorStatus.innerHTML = '<i class="fa-solid fa-rotate"></i> 已替换 ' + count + ' 处';
         editorStatus.className = 'editor-status done';
         currentSearchMatches = [];
         currentSearchIndex = -1;
@@ -2682,7 +2688,7 @@
           updateFileStatus(selectedFiles);
           setSharedFiles(selectedFiles, '文本编辑器');
           saveAs(outBlob, outName);
-          editorStatus.textContent = '✅ 已保存并下载: ' + outName;
+          editorStatus.innerHTML = '<i class="fa-solid fa-circle-check"></i> 已保存并下载: ' + outName;
           editorStatus.className = 'editor-status done';
           log('💾 文本编辑保存成功: ' + outName);
         } catch (err) {
@@ -2745,7 +2751,7 @@
         const files = getFilesToProcess();
         if (!files || files.length === 0) { alert('请先上传皮肤包文件！'); return; }
         btnMark.disabled = true;
-        btnMark.textContent = '⏳ 打标中...';
+        btnMark.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 打标中...';
         try {
           const items = parseMarkInput(markValue);
           if (items.length === 0) { alert('标记内容无效'); return; }
@@ -2764,8 +2770,9 @@
           clearEditorSessions();
           updateFileStatus(selectedFiles);
           setSharedFiles(selectedFiles, '打标');
-          markStatus.textContent = '✅ ' + files.length + ' 个文件标记已植入: ' + markValue;
+          markStatus.innerHTML = '<i class="fa-solid fa-circle-check"></i> ' + files.length + ' 个文件标记已植入: ' + markValue;
           markStatus.className = 'mark-status done';
+          markText.value = '';
           btnDownloadMarked.disabled = false;
           btnDownloadMarkedZip.disabled = false;
           log('✅ 隐形标记植入成功，已暂存到“继续编辑”池');
@@ -2774,7 +2781,7 @@
           log('❌ 打标失败: ' + error.message);
         } finally {
           btnMark.disabled = false;
-          btnMark.textContent = '✍️ 写入标记';
+          btnMark.innerHTML = '<i class="fa-solid fa-pen"></i> 写入标记';
         }
       });
 
@@ -2783,7 +2790,7 @@
         const files = getFilesToProcess();
         if (!files || files.length === 0) { alert('请先上传要查验的皮肤包文件！'); return; }
         btnCheck.disabled = true;
-        btnCheck.textContent = '⏳ 扫描中...';
+        btnCheck.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 扫描中...';
         checkResult.classList.remove('show');
         try {
           const file = files[0];
@@ -2797,12 +2804,12 @@
               </div>`
             ).join('');
             log('🔍 查标成功: ' + file.name + ' → 标记: ' + marks.join(' | '));
-            markStatus.textContent = '🔍 已查到标记';
+            markStatus.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> 已查到标记';
             markStatus.className = 'mark-status done';
           } else {
             resultContent.innerHTML = `<span class="not-found">❌ 未找到标记</span>`;
             log('🔍 查标完成: ' + file.name + ' → 未找到标记');
-            markStatus.textContent = '❌ 未找到标记';
+            markStatus.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> 未找到标记';
             markStatus.className = 'mark-status';
           }
         } catch (error) {
@@ -2810,7 +2817,7 @@
           log('❌ 查标失败: ' + error.message);
         } finally {
           btnCheck.disabled = false;
-          btnCheck.textContent = '🔍 查验标记';
+          btnCheck.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> 查验标记';
         }
       });
 
@@ -2881,7 +2888,7 @@
         const files = getFilesToProcess();
         if (!files || files.length === 0) { alert('请先打标！'); return; }
         btnDownloadMarkedZip.disabled = true;
-        btnDownloadMarkedZip.textContent = '⏳ 打包中...';
+        btnDownloadMarkedZip.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 打包中...';
         try {
           const zip = new JSZip();
           for (const file of files) zip.file(file.name, file);
@@ -2893,7 +2900,7 @@
           alert('zip 下载失败: ' + err.message);
         } finally {
           btnDownloadMarkedZip.disabled = false;
-          btnDownloadMarkedZip.textContent = '📦 下载为 zip';
+          btnDownloadMarkedZip.innerHTML = '<i class="fa-solid fa-box"></i> 下载为 zip';
         }
       });
 
@@ -2909,7 +2916,7 @@
         if (!doMark && !doReplaceDemo && !doConvert && !doCompress && !doDeleteHintPop) { alert('请至少勾选一个有效操作'); return; }
         if (doReplaceDemo && !customDemoBlob) { alert('勾选了替换demo但未上传图片'); return; }
         executeSelectedBtn.disabled = true;
-        executeSelectedBtn.textContent = '⏳ 处理中...';
+        executeSelectedBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 处理中...';
         clearLog();
         const markContent = '';
         log('▶ 执行选中操作: ' +
@@ -2936,7 +2943,7 @@
         /* 1) 音效替换有结果：打包替换结果 */
         if (currentMode === 'audioReplace' && lastAudioReplaceOutputs.length > 0) {
           universalZipBtn.disabled = true;
-          universalZipBtn.textContent = '⏳ 打包中...';
+          universalZipBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 打包中...';
           try {
             if (lastAudioReplaceOutputs.length === 1) {
               const o = lastAudioReplaceOutputs[0];
@@ -2954,14 +2961,14 @@
             log('❌ zip 下载失败: ' + err.message);
           } finally {
             universalZipBtn.disabled = false;
-            universalZipBtn.textContent = '📦 下载为 zip';
+            universalZipBtn.innerHTML = '<i class="fa-solid fa-box"></i> 下载为 zip';
           }
           return;
         }
         /* 2) 已压缩：单个直接输出 .zip 后缀；多个把各包后缀改成 .zip 后打包进一个 zip */
         if (isCompressed && compressedFiles.length > 0) {
           universalZipBtn.disabled = true;
-          universalZipBtn.textContent = '⏳ 打包中...';
+          universalZipBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 打包中...';
           try {
             if (compressedFiles.length === 1) {
               const f = compressedFiles[0];
@@ -2979,7 +2986,7 @@
             log('❌ zip 下载失败: ' + err.message);
           } finally {
             universalZipBtn.disabled = false;
-            universalZipBtn.textContent = '📦 下载为 zip';
+            universalZipBtn.innerHTML = '<i class="fa-solid fa-box"></i> 下载为 zip';
           }
           return;
         }
@@ -2987,7 +2994,7 @@
         const files = getFilesToProcess();
         if (!files || files.length === 0) { alert('请先上传皮肤包文件'); return; }
         universalZipBtn.disabled = true;
-        universalZipBtn.textContent = '⏳ 导出中...';
+        universalZipBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 导出中...';
         try {
           const zipOutputs = [];
           for (const f of files) {
@@ -3012,7 +3019,7 @@
           log('❌ zip 导出失败: ' + err.message);
         } finally {
           universalZipBtn.disabled = false;
-          universalZipBtn.textContent = '📦 下载为 zip';
+          universalZipBtn.innerHTML = '<i class="fa-solid fa-box"></i> 下载为 zip';
         }
       });
 
@@ -4048,7 +4055,7 @@
         if (isProcessing) return;
         isProcessing = true;
         compressBtn.disabled = true;
-        compressBtn.textContent = '⏳ 压缩中...';
+        compressBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 压缩中...';
         clearLog();
         log('🗜️ 开始压缩图片');
         if (customDemoBlob && !customDemoCompressedBlob) await compressCustomDemo();
@@ -4122,7 +4129,7 @@
         isCompressed = true;
         isProcessing = false;
         compressBtn.disabled = false;
-        compressBtn.textContent = '🗜️ 压缩图片';
+        compressBtn.innerHTML = '<i class="fa-solid fa-compress"></i> 压缩图片';
         downloadCompressedBtn.disabled = false;
         universalZipBtn.disabled = false;
         updateFileStatus(selectedFiles);
@@ -4234,7 +4241,7 @@
         const files = getFilesToProcess();
         if (!files || files.length === 0) { alert('请先上传皮肤包文件'); return; }
         replaceDemoOnlyBtn.disabled = true;
-        replaceDemoOnlyBtn.textContent = '⏳ 替换中...';
+        replaceDemoOnlyBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 替换中...';
         clearLog();
         log('🖼️ 仅替换 demo.png');
         if (customDemoBlob && !customDemoCompressedBlob) await compressCustomDemo();
@@ -4259,7 +4266,7 @@
         if (outputs.length === 0) {
           alert('所有文件处理失败');
           replaceDemoOnlyBtn.disabled = false;
-          replaceDemoOnlyBtn.textContent = '🖼️ 仅替换demo.png';
+          replaceDemoOnlyBtn.innerHTML = '<i class="fa-solid fa-image"></i> 仅替换demo.png';
           return;
         }
         if (outputs.length === 1) {
@@ -4273,7 +4280,7 @@
         setSharedFiles(outputs, '仅替换demo');
         clearEditorSessions();
         replaceDemoOnlyBtn.disabled = false;
-        replaceDemoOnlyBtn.textContent = '🖼️ 仅替换demo.png';
+        replaceDemoOnlyBtn.innerHTML = '<i class="fa-solid fa-image"></i> 仅替换demo.png';
         log('✅ 全部替换完成，共 ' + outputs.length + ' 个文件');
       });
 
@@ -4286,7 +4293,7 @@
         const filesToProcess = getFilesToProcess();
         if (!filesToProcess || filesToProcess.length === 0) { alert('请先上传皮肤包文件'); return; }
         convertBtn.disabled = true;
-        convertBtn.textContent = '⏳ 处理中...';
+        convertBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 处理中...';
         clearLog();
         log('🚀 开始转换（自动识别安卓/iOS，逐包判断方向）');
 
@@ -4342,7 +4349,7 @@
         setSharedFiles(outputs, '格式转换');
         clearEditorSessions();
         convertBtn.disabled = false;
-        convertBtn.textContent = '⚡ 转换并下载';
+        convertBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> 转换并下载';
       }
 
       extractAudioBtn.addEventListener('click', async function() {
@@ -4695,7 +4702,7 @@
         if (!filesToProcess || filesToProcess.length === 0) { alert('请先上传皮肤包'); return; }
         if (!skinReplacePackZip) { alert('请先上传皮肤替换包 (.zip)'); return; }
         skinReplaceBtn.disabled = true;
-        skinReplaceBtn.textContent = '⏳ 替换中...';
+        skinReplaceBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 替换中...';
         clearLog();
         log('🧩 开始皮肤替换');
         try {
@@ -4749,7 +4756,7 @@
           log('✅ 皮肤替换完成，已暂存到"继续编辑"池');
         } finally {
           skinReplaceBtn.disabled = false;
-          skinReplaceBtn.textContent = '🧩 替换图片并下载';
+          skinReplaceBtn.innerHTML = '<i class="fa-solid fa-puzzle-piece"></i> 替换图片并下载';
         }
       });
 
@@ -4853,7 +4860,7 @@
         if (!filesToProcess || filesToProcess.length === 0) { alert('请先上传皮肤包文件'); return; }
         if (audioReplaceFiles.length === 0) { alert('请先上传音效包 (.zip/.bdi/.bds)'); return; }
         replaceAudioBtn.disabled = true;
-        replaceAudioBtn.textContent = '⏳ 替换中...';
+        replaceAudioBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 替换中...';
         clearLog();
         log('🔊 开始音效替换');
         
@@ -4899,7 +4906,7 @@
             alert('替换失败: ' + err.message);
           } finally {
             replaceAudioBtn.disabled = false;
-            replaceAudioBtn.textContent = '🔊 替换音效并下载';
+            replaceAudioBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i> 替换音效并下载';
           }
           return;
         }
@@ -4937,7 +4944,7 @@
         clearEditorSessions();
         log('✅ 批量替换完成，已暂存到共享池');
         replaceAudioBtn.disabled = false;
-        replaceAudioBtn.textContent = '🔊 替换音效并下载';
+        replaceAudioBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i> 替换音效并下载';
       });
 
       // ===== 批量生成 aj / ajhc / ajgn 音效 =====
@@ -5154,7 +5161,7 @@
 
       genAudioBtn.addEventListener('click', async function() {
         genAudioBtn.disabled = true;
-        genAudioBtn.textContent = '⏳ 生成中...';
+        genAudioBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 生成中...';
         try {
           await runAudioGen();
         } catch (e) {
@@ -5162,7 +5169,7 @@
         } finally {
           // 无论中途发生什么，都保证按钮恢复可点，不再永久卡在“生成中”
           genAudioBtn.disabled = false;
-          genAudioBtn.textContent = '🎼 生成aj音效并下载';
+          genAudioBtn.innerHTML = '<i class="fa-solid fa-music"></i> 生成aj音效并下载';
         }
       });
 
@@ -5178,7 +5185,7 @@
         }
         
         genAudioBtn.disabled = true;
-        genAudioBtn.textContent = '⏳ 生成中...';
+        genAudioBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 生成中...';
         clearLog();
         
         let sourceAudioList = [];
@@ -5223,7 +5230,7 @@
         if (sourceAudioList.length === 0) {
           alert('没有找到任何可用的音频文件');
           genAudioBtn.disabled = false;
-          genAudioBtn.textContent = '🎼 生成aj音效并下载';
+          genAudioBtn.innerHTML = '<i class="fa-solid fa-music"></i> 生成aj音效并下载';
           return;
         }
 
@@ -5242,7 +5249,7 @@
           }
           const writeNames = assignedNames || names;
           log('🎼 [' + (i + 1) + '/' + sourceAudioList.length + '] 正在处理 ' + srcFile.name + ' → ' + writeNames.join('/') + ' ...');
-          genAudioBtn.textContent = '⏳ 生成中 ' + (i + 1) + '/' + sourceAudioList.length + ' ...';
+          genAudioBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 生成中 ' + (i + 1) + '/' + sourceAudioList.length + ' ...';
           try {
             const srcLower = (srcFile.name || '').toLowerCase();
             const srcIsOgg = srcLower.endsWith('.ogg');
@@ -5437,7 +5444,7 @@
         const trace = fontTraceInput.value.trim();
         if (!trace) { alert('请填写字体溯源标记内容'); return; }
         markFontBtn.disabled = true;
-        markFontBtn.textContent = '⏳ 打标中...';
+        markFontBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 打标中...';
         clearLog();
         log('🔏 开始字体打标，标记: ' + trace);
         fontExtractResult.classList.remove('show');
@@ -5481,6 +5488,7 @@
               log('✅ 批量打标完成，成功 ' + successCount + ' 个文件');
             }
           }
+          if (successCount > 0) fontTraceInput.value = '';
           if (successCount === 0) alert('打标失败，请检查文件是否有效');
         } catch (err) {
           console.error('打标过程出错:', err);
@@ -5488,7 +5496,7 @@
           alert('打标出错: ' + err.message);
         }
         markFontBtn.disabled = false;
-        markFontBtn.textContent = '🔏 字体打标并下载';
+        markFontBtn.innerHTML = '<i class="fa-solid fa-pen-nib"></i> 字体打标并下载';
       });
 
       extractFontTraceBtn.addEventListener('click', async function() {
@@ -5525,7 +5533,7 @@
             (currentMode === 'bdi2bds' || currentMode === 'bds2bdi') ? 'block' : 'none';
 
           if (currentMode === 'bds2bdi') {
-            uploadIcon.textContent = '📂';
+            uploadIcon.innerHTML = '<i class="fa-solid fa-folder-open"></i>';
             uploadText.textContent = '点击或拖拽上传 .bds 皮肤包';
             uploadHint.textContent = '支持 .bds / .zip (可多选)';
             audioReplaceArea.style.display = 'none';
@@ -5535,7 +5543,7 @@
             skinReplaceBtn.style.display = 'none';
             genAudioBtn.style.display = 'none';
           } else if (currentMode === 'bdi2bds') {
-            uploadIcon.textContent = '📂';
+            uploadIcon.innerHTML = '<i class="fa-solid fa-folder-open"></i>';
             uploadText.textContent = '点击或拖拽上传 .bdi 皮肤包';
             uploadHint.textContent = '支持 .bdi / .zip (可多选)';
             audioReplaceArea.style.display = 'none';
@@ -5545,7 +5553,7 @@
             skinReplaceBtn.style.display = 'none';
             genAudioBtn.style.display = 'none';
           } else if (currentMode === 'audioExtract') {
-            uploadIcon.textContent = '🎵';
+            uploadIcon.innerHTML = '<i class="fa-solid fa-music"></i>';
             uploadText.textContent = '上传皮肤包提取音效';
             uploadHint.textContent = '支持 .bds / .bdi / .zip';
             audioReplaceArea.style.display = 'none';
@@ -5555,7 +5563,7 @@
             skinReplaceBtn.style.display = 'none';
             genAudioBtn.style.display = 'none';
           } else if (currentMode === 'audioConvert') {
-            uploadIcon.textContent = '🔄';
+            uploadIcon.innerHTML = '<i class="fa-solid fa-rotate"></i>';
             uploadText.textContent = '上传皮肤包转换音效格式';
             uploadHint.textContent = '支持 .bds / .bdi / .zip';
             audioReplaceArea.style.display = 'none';
@@ -5565,7 +5573,7 @@
             skinReplaceBtn.style.display = 'none';
             genAudioBtn.style.display = 'none';
           } else if (currentMode === 'audioReplace') {
-            uploadIcon.textContent = '🔊';
+            uploadIcon.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
             uploadText.textContent = '上传皮肤包替换音效';
             uploadHint.textContent = '支持 .bds / .bdi / .zip';
             audioReplaceArea.style.display = 'block';
@@ -5575,7 +5583,7 @@
             skinReplaceBtn.style.display = 'none';
             genAudioBtn.style.display = 'none';
           } else if (currentMode === 'audioGen') {
-            uploadIcon.textContent = '🎼';
+            uploadIcon.innerHTML = '<i class="fa-solid fa-music"></i>';
             uploadText.textContent = '点击或拖拽上传皮肤包 (.bds/.bdi/.zip) 提取并生成';
             uploadHint.textContent = '也可以直接在下方导入独立音频/音频包';
             audioReplaceArea.style.display = 'none';
@@ -5585,7 +5593,7 @@
             skinReplaceBtn.style.display = 'none';
             genAudioBtn.style.display = 'flex';
           } else if (currentMode === 'skinReplace') {
-            uploadIcon.textContent = '🧩';
+            uploadIcon.innerHTML = '<i class="fa-solid fa-puzzle-piece"></i>';
             uploadText.textContent = '上传皮肤包（要被替换图片的目标包）';
             uploadHint.textContent = '支持 .bds / .bdi / .zip (可多选)';
             audioReplaceArea.style.display = 'none';
@@ -6503,7 +6511,7 @@
           encryptLog('⚠️ 请上传要恢复的乱码皮肤包'); return;
         }
         encryptActionBtn.disabled = true;
-        encryptActionBtn.textContent = '⏳ 处理中 (' + pendingItems.length + ')';
+        encryptActionBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 处理中 (' + pendingItems.length + ')';
         let successCount = 0, errorCount = 0;
         for (const item of pendingItems) {
           try {
@@ -6539,7 +6547,7 @@
           }
         }
         encryptLog('✅ 批量' + modeLabel + '完成！成功 ' + successCount + ' 个，失败 ' + errorCount + ' 个。' + detailLogs);
-        encryptActionBtn.textContent = isEncrypt ? '🔐 批量加密' : (isRestore ? '🔀 恢复原名' : '🔓 批量解密');
+        encryptActionBtn.innerHTML = isEncrypt ? '<i class="fa-solid fa-lock"></i> 批量加密' : (isRestore ? '🔀 恢复原名' : '🔓 批量解密');
         const hasPending = encryptFileItems.some(item => item.status === 'pending');
         encryptActionBtn.disabled = !hasPending;
         encryptDownloadAllBtn.disabled = !encryptFileItems.some(item => item.status === 'done');
@@ -6568,7 +6576,7 @@
           return;
         }
         encryptDownloadAllBtn.disabled = true;
-        encryptDownloadAllBtn.textContent = '⏳ 打包中...';
+        encryptDownloadAllBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 打包中...';
         try {
           const zip = new JSZip();
           for (const item of doneItems) zip.file(encryptOutputName(item), item.processedBlob);
@@ -6586,7 +6594,7 @@
           encryptLog('❌ 打包下载失败: ' + err.message);
         } finally {
           encryptDownloadAllBtn.disabled = false;
-          encryptDownloadAllBtn.textContent = '📦 打包下载全部';
+          encryptDownloadAllBtn.innerHTML = '<i class="fa-solid fa-box"></i> 打包下载全部';
         }
       }
 
@@ -6596,17 +6604,17 @@
           tab.classList.toggle('active', tab.dataset.encryptMode === mode);
         });
         if (mode === 'encrypt') {
-          encryptActionBtn.textContent = '🔐 批量加密';
+          encryptActionBtn.innerHTML = '<i class="fa-solid fa-lock"></i> 批量加密';
           encryptActionBtn.className = 'action-btn encrypt-btn';
-          encryptDropIcon.textContent = '📂';
+          encryptDropIcon.innerHTML = '<i class="fa-solid fa-folder-open"></i>';
         } else if (mode === 'restore') {
-          encryptActionBtn.textContent = '🔀 恢复原名';
+          encryptActionBtn.innerHTML = '<i class="fa-solid fa-shuffle"></i> 恢复原名';
           encryptActionBtn.className = 'action-btn decrypt-btn';
-          encryptDropIcon.textContent = '🔀';
+          encryptDropIcon.innerHTML = '<i class="fa-solid fa-shuffle"></i>';
         } else {
-          encryptActionBtn.textContent = '🔓 批量解密';
+          encryptActionBtn.innerHTML = '<i class="fa-solid fa-lock-open"></i> 批量解密';
           encryptActionBtn.className = 'action-btn decrypt-btn';
-          encryptDropIcon.textContent = '🔓';
+          encryptDropIcon.innerHTML = '<i class="fa-solid fa-lock-open"></i>';
         }
         // 对照表只在恢复命名模式下有效，切换模式时清掉
         encryptFileItems = encryptFileItems.filter(it => !it.file.name.toLowerCase().endsWith('.json'));
