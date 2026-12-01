@@ -1070,6 +1070,7 @@ window.__oggEncodeDefault = ogg;
         <label><input type="checkbox" id="optConvert"> <i class="fa-solid fa-bolt"></i> 转换格式（安卓↔iOS）</label>
         <label><input type="checkbox" id="optCompress"> <i class="fa-solid fa-compress"></i> 压缩图片</label>
         <label><input type="checkbox" id="optDeleteHintPop"> <i class="fa-solid fa-trash-can"></i> 删除 hint1.pop</label>
+        <label><input type="checkbox" id="optFixSeam"> <i class="fa-solid fa-bandage"></i> 修复按键黑线</label>
       </div>
 
       <div class="action-row">
@@ -1127,6 +1128,7 @@ window.__oggEncodeDefault = ogg;
           <li>音量调节加开关，默认关闭</li>
           <li>提取音效支持自定义包名</li>
           <li>清理冗余代码</li>
+          <li>新增「修复按键黑线」：接缝阴影补回一次的量，阴影观感不变</li>
         </ul>
         <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">v4.34 · 2026-11-29</p>
         <ul style="margin:2px 0 8px;padding-left:18px;">
@@ -1668,6 +1670,7 @@ window.__oggEncodeDefault = ogg;
       const optConvert = document.getElementById('optConvert');
       const optCompress = document.getElementById('optCompress');
       const optDeleteHintPop = document.getElementById('optDeleteHintPop');
+      const optFixSeam = document.getElementById('optFixSeam');
       const executeSelectedBtn = document.getElementById('executeSelectedBtn');
 
       const continueEditBtn = document.getElementById('continueEditBtn');
@@ -3492,7 +3495,8 @@ window.__oggEncodeDefault = ogg;
         const doConvert = optConvert.checked;
         const doCompress = optCompress.checked;
         const doDeleteHintPop = optDeleteHintPop.checked;
-        if (!doReplaceDemo && !doConvert && !doCompress && !doDeleteHintPop) { alert('请至少勾选一个有效操作'); return; }
+        const doFixSeam = optFixSeam.checked;
+        if (!doReplaceDemo && !doConvert && !doCompress && !doDeleteHintPop && !doFixSeam) { alert('请至少勾选一个有效操作'); return; }
         if (doReplaceDemo && !customDemoBlob) { alert('勾选了替换demo但未上传图片'); return; }
         executeSelectedBtn.disabled = true;
         executeSelectedBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 处理中...';
@@ -3501,11 +3505,12 @@ window.__oggEncodeDefault = ogg;
           (doReplaceDemo ? '替换demo ' : '') +
           (doConvert ? '转换 ' : '') +
           (doCompress ? '压缩 ' : '') +
-          (doDeleteHintPop ? '删除hint1.pop ' : '')
+          (doDeleteHintPop ? '删除hint1.pop ' : '') +
+          (doFixSeam ? '修复黑线 ' : '')
         );
         if (savedMarkContent) log('🔒 标记内容: ' + savedMarkContent);
         try {
-          await processFilesWithOptions(files, { doReplaceDemo, doConvert, doCompress, doDeleteHintPop });
+          await processFilesWithOptions(files, { doReplaceDemo, doConvert, doCompress, doDeleteHintPop, doFixSeam });
         } catch (err) {
           log('❌ 执行出错: ' + err.message);
         } finally {
@@ -3601,7 +3606,7 @@ window.__oggEncodeDefault = ogg;
       });
 
       async function processFilesWithOptions(files, options) {
-        const { doReplaceDemo, doConvert, doCompress, doDeleteHintPop } = options;
+        const { doReplaceDemo, doConvert, doCompress, doDeleteHintPop, doFixSeam } = options;
 
         let workingFiles = files;
         if (doCompress) {
@@ -3631,6 +3636,13 @@ window.__oggEncodeDefault = ogg;
               log(`✅ [${idx+1}/${workingFiles.length}] 已删除 hint1.pop（任意路径 port/land 下）`);
             }
 
+            if (doFixSeam) {
+              const seamResult = await fixSeamInZip(zip);
+              log(seamResult.fixed
+                ? `✅ [${idx+1}/${workingFiles.length}] 已修复按键黑线（${seamResult.fixed} 张图，接缝阴影已补回）`
+                : `⚠️ [${idx+1}/${workingFiles.length}] 没有找到按键接缝，黑线修复跳过`);
+            }
+
             if (doConvert) {
               const platform = detectSkinPlatform(zip);
               let convMode;
@@ -3639,6 +3651,10 @@ window.__oggEncodeDefault = ogg;
               else { convMode = (currentMode === 'bds2bdi') ? 'bds2bdi' : 'bdi2bds'; log('⚠️ ' + file.name + '：构造无法识别，按当前页签方向转换'); }
               const outZip = await processZipCommonStrict(zip, convMode);
               removeGSCopyrightFromZip(outZip, log);
+              if (doFixSeam) {
+                const seamResult = await fixSeamInZip(outZip);
+                if (seamResult.fixed) log(`✅ [${idx+1}/${workingFiles.length}] 转换后已修复按键黑线（${seamResult.fixed} 张图）`);
+              }
               let outBlob = await outZip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 1 } });
               const outExt = convMode === 'bds2bdi' ? 'bdi' : 'bds';
               const baseName = file.name.replace(/\.(bds|bdi|zip)$/i, '');
@@ -3685,6 +3701,152 @@ window.__oggEncodeDefault = ogg;
             zip.remove(key);
           }
         }
+      }
+
+      /* 修复按键黑线：接缝处阴影被相邻按键各画一次叠深，按公式补回一次的量
+         公式：a' = 255*(1-sqrt(1-a/255))，使「画两次」精确等于「画一次」（对任意底色成立）；
+         键体 alpha=255 与透明 alpha=0 不受影响。补偿范围 = 每条接缝相接处的全部候选列/行
+         {A.last-1, A.last, B.first, B.first+1}，done 集合去重防角点重复补偿。 */
+      function seamDecodeText(u8) {
+        const MARK = /\[(KEY|STYLE|IMG)\b|VIEW_RECT|SOURCE_RECT|BACK_STYLE/;
+        let cands;
+        if (u8.length >= 2 && u8[0] === 0xFF && u8[1] === 0xFE) {
+          cands = [new TextDecoder('utf-16le').decode(u8.subarray(2)), new TextDecoder('utf-8').decode(u8.subarray(2))];
+        } else if (u8.length >= 2 && u8[0] === 0xFE && u8[1] === 0xFF) {
+          cands = [new TextDecoder('utf-16be').decode(u8.subarray(2)), new TextDecoder('utf-8').decode(u8.subarray(2))];
+        } else {
+          const utf8 = new TextDecoder('utf-8').decode(u8);
+          if (MARK.test(utf8)) return utf8;
+          let zerosEven = 0, zerosOdd = 0;
+          for (let i = 0; i < u8.length; i++) { if (u8[i] === 0) { if (i % 2) zerosOdd++; else zerosEven++; } }
+          if (zerosOdd > u8.length * 0.2 || zerosEven > u8.length * 0.2) {
+            try { return new TextDecoder(zerosOdd >= zerosEven ? 'utf-16le' : 'utf-16be').decode(u8); } catch (e) { return utf8; }
+          }
+          return utf8;
+        }
+        for (const t of cands) if (MARK.test(t)) return t;
+        return cands[0];
+      }
+      function seamParseCssImgMap(text) {
+        const map = {};
+        const re = /\[STYLE(\d+)\]([^\[]*)/g; let m;
+        while ((m = re.exec(text))) {
+          const mm = m[2].match(/NM_IMG=([^,\s\r\n]+),(\d+)/);
+          if (mm) map[+m[1]] = [mm[1], +mm[2]];
+        }
+        return map;
+      }
+      function seamParseIniKeys(text) {
+        const out = [];
+        const re = /\[KEY(\d+)\]([^\[]*)/g; let m;
+        while ((m = re.exec(text))) {
+          const vr = m[2].match(/VIEW_RECT=(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)/);
+          const bs = m[2].match(/BACK_STYLE=(\d+)/);
+          if (vr) out.push({ rect: [+vr[1], +vr[2], +vr[3], +vr[4]], style: bs ? +bs[1] : 0 });
+        }
+        return out;
+      }
+      function seamParseTil(text) {
+        const tiles = [];
+        const re = /\[IMG(\d+)\]([^\[]*)/g; let m;
+        while ((m = re.exec(text))) {
+          const r = m[2].match(/SOURCE_RECT\s*=\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+          if (r) tiles[+m[1]] = { x: +r[1], y: +r[2], w: +r[3], h: +r[4] };
+        }
+        return tiles.filter(Boolean);
+      }
+      async function collectSeamEdgesFromZip(zip) {
+        const seams = new Map();
+        const allPaths = Object.keys(zip.files).filter(k => !zip.files[k].dir);
+        const add = (pngPath, idx, side) => {
+          if (!zip.files[pngPath] || zip.files[pngPath].dir) return;
+          if (!zip.files[pngPath.replace(/\.png$/i, '.til')]) return;
+          if (!seams.has(pngPath)) seams.set(pngPath, new Map());
+          const m = seams.get(pngPath);
+          if (!m.has(idx)) m.set(idx, new Set());
+          m.get(idx).add(side);
+        };
+        const iniPaths = allPaths.filter(p => /\.ini$/i.test(p) && /(port|land)\//.test(p));
+        const cssPaths = allPaths.filter(p => /\.css$/i.test(p));
+        for (const iniPath of iniPaths) {
+          const iniText = seamDecodeText(await zip.files[iniPath].async('uint8array'));
+          const resDir = iniPath.replace(/(port|land)\/[^/]*$/, 'res/');
+          let cssPath = zip.files[resDir + 'default.css'] ? resDir + 'default.css'
+            : cssPaths.find(p => p.startsWith(resDir)) || cssPaths.find(p => /default\.css$/i.test(p));
+          if (!cssPath) continue;
+          const cssText = seamDecodeText(await zip.files[cssPath].async('uint8array'));
+          const imgMap = seamParseCssImgMap(cssText);
+          const keys = seamParseIniKeys(iniText).map(k => ({ rect: k.rect, img: imgMap[k.style] || null }));
+          for (const a of keys) {
+            for (const b of keys) {
+              if (!a.img || !b.img) continue;
+              const ra = a.rect, rb = b.rect;
+              if (ra[0] + ra[2] === rb[0] + 1 && ra[1] < rb[1] + rb[3] && rb[1] < ra[1] + ra[3]) {
+                add(resDir + a.img[0] + '.png', a.img[1], 'R');
+                add(resDir + b.img[0] + '.png', b.img[1], 'L');
+              }
+              if (ra[1] + ra[3] === rb[1] + 1 && ra[0] < rb[0] + rb[2] && rb[0] < ra[0] + ra[2]) {
+                add(resDir + a.img[0] + '.png', a.img[1], 'B');
+                add(resDir + b.img[0] + '.png', b.img[1], 'T');
+              }
+            }
+          }
+        }
+        return seams;
+      }
+      function fixSeamImageData(data, W, H, tiles, sideMap) {
+        let touched = 0;
+        const done = new Set();
+        const comp = (x, y) => {
+          if (x < 0 || y < 0 || x >= W || y >= H) return;
+          const key = y * W + x;
+          if (done.has(key)) return;
+          done.add(key);
+          const a = data[key * 4 + 3];
+          if (a === 0 || a === 255) return;
+          data[key * 4 + 3] = Math.round(255 * (1 - Math.sqrt(1 - a / 255)));
+          touched++;
+        };
+        for (const [idx, sideSet] of sideMap) {
+          const t = tiles[idx - 1];
+          if (!t) continue;
+          for (const side of sideSet) {
+            if (side === 'L' || side === 'R') {
+              const xs = side === 'L' ? [t.x, t.x + 1] : [t.x + t.w - 2, t.x + t.w - 1];
+              for (const x of xs) for (let y = t.y; y < t.y + t.h; y++) comp(x, y);
+            } else {
+              const ys = side === 'T' ? [t.y, t.y + 1] : [t.y + t.h - 2, t.y + t.h - 1];
+              for (const y of ys) for (let x = t.x; x < t.x + t.w; x++) comp(x, y);
+            }
+          }
+        }
+        return touched;
+      }
+      async function fixSeamInZip(zip) {
+        const seams = await collectSeamEdgesFromZip(zip);
+        if (!seams.size) return { seams: 0, fixed: 0 };
+        let fixed = 0;
+        for (const [pngPath, sideMap] of seams) {
+          const tilPath = pngPath.replace(/\.png$/i, '.til');
+          if (!zip.files[tilPath] || zip.files[tilPath].dir) continue;
+          const tilText = seamDecodeText(await zip.files[tilPath].async('uint8array'));
+          const tiles = seamParseTil(tilText);
+          if (!tiles.length) continue;
+          const bytes = await zip.files[pngPath].async('uint8array');
+          const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+          const canvas = document.createElement('canvas');
+          canvas.width = bmp.width; canvas.height = bmp.height;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(bmp, 0, 0);
+          const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          if (fixSeamImageData(img.data, canvas.width, canvas.height, tiles, sideMap)) {
+            ctx.putImageData(img, 0, 0);
+            const outBlob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+            zip.file(pngPath, await outBlob.arrayBuffer());
+            fixed++;
+          }
+        }
+        return { seams: seams.size, fixed };
       }
 
       async function replaceDemoInZipStrict(zip, newDemoBlob) {
