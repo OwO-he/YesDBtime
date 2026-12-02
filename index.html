@@ -1445,7 +1445,12 @@ window.__aacDecodeDefault = decode;
       --color-success: #4CAF50; --color-success-bg: #dff0e8; --color-error-bg: #fde9ed;
       --color-font-badge: #6b4a8e;
     }
+    .skin-pkg-bar { background:#ffffff; color:#000; font-weight:700; font-size:13px; padding:7px 10px; border:1px solid #cfd6dd; border-radius:8px; }
+    .skin-sub-bar { background:#eef1f4; color:#000; font-weight:600; font-size:11px; padding:4px 8px; border-radius:6px; cursor:pointer; margin-top:2px; user-select:none; }
     @media (prefers-color-scheme: dark) {
+      .skin-pkg-bar { background:#0b0f1a; color:#fff; border-color:#3a465c; }
+      .skin-sub-bar { background:#2a3348; color:#fff; }
+
       :root {
         --bg-body: #121826; --bg-card: #1e2638; --bg-subtle: #2a3348;
         --bg-tabs: #2a3348; --bg-tab-active: #1e2638; --bg-upload: #1a2236;
@@ -1937,6 +1942,7 @@ window.__aacDecodeDefault = decode;
         <div id="fileListPanel" style="display:none;width:100%;"></div>
       </div>
 
+
       <div class="action-row" style="margin-top: 4px;">
         <button class="action-btn secondary" id="continueEditBtn" style="background: #e8f0fe; color: #1a4c8c; border: 1px solid #a8c7fa;" disabled><i class="fa-solid fa-rotate"></i> 继续编辑（将当前结果导入所有工具）</button>
       </div>
@@ -2007,7 +2013,17 @@ window.__aacDecodeDefault = decode;
           <span style="font-size:13px;font-weight:600;color:var(--text-main);"><i class="fa-solid fa-image"></i> 皮肤包内图片 <span id="skinImgToggle" style="font-size:11px;color:var(--text-light);">（点这里展开）</span></span>
           <span id="skinImgSummary" style="font-size:12px;color:var(--text-light);"></span>
         </div>
-        <div id="skinImgTip" style="margin-top:4px;font-size:11px;color:var(--text-light);display:none;">点图放大预览 · 点 ✕ 删除（日间/夜间同名同步）· 点 ↺ 恢复</div>
+        <div id="skinImgTip" style="margin-top:4px;font-size:11px;color:var(--text-light);display:none;">点图放大预览 · 点 ⇪ 替换此图（保留原命名）· 点 ✕ 删除（日间/夜间同名同步）· 点 ↺ 恢复</div>
+        <div id="skinImgToolBar" style="display:none;margin-top:8px;gap:6px;align-items:center;flex-wrap:wrap;">
+          <button class="action-btn secondary" id="skinImgBatchReplaceBtn" style="padding:6px 12px;font-size:12px;"><i class="fa-solid fa-image"></i> 批量替换图片</button>
+          <select id="skinImgReplaceScope" style="padding:5px 8px;font-size:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg-main);color:var(--text-main);">
+            <option value="all">全部（日夜一起换）</option>
+            <option value="light">仅日间</option>
+            <option value="dark">仅夜间</option>
+          </select>
+          <span style="font-size:11px;color:var(--text-light);">按文件名匹配包内同名图片</span>
+          <input type="file" id="skinImgReplaceInput" accept="image/*" multiple style="display:none;">
+        </div>
         <div id="skinImgList" style="margin-top:8px;display:none;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto;"></div>
       </div>
       <div id="skinImgModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display='none';">
@@ -2096,6 +2112,7 @@ window.__aacDecodeDefault = decode;
         <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">v4.35 · 2026-11-29</p>
         <ul style="margin:2px 0 8px;padding-left:18px;">
           <li>转换自动识别包内构造是安卓还是 iOS，无需手动选方向</li>
+          <li>融彩输出改为按原包结构重打包，仅替换变化过的文件，修复导入百度输入法恢复默认；实验区文件标注已处理/原版</li>
           <li>打标成功后自动清空输入框，可直接继续打标</li>
           <li>修复解密后 GSCopyright.json 仍残留</li>
           <li>音量调节加开关，默认关闭</li>
@@ -2105,6 +2122,14 @@ window.__aacDecodeDefault = decode;
           <li>新增「修复按键黑线」：接缝阴影补回一次的量，阴影观感不变</li>
           <li>修复部分音效（实为 MP4/AAC 数据）音量调节不生效的问题</li>
           <li>音量调节新增「响度拉满」：压缩动态把音效推到最响，普通拉满还不够响时用</li>
+          <li>新增替换皮肤包内图片：保留原命名，支持批量与日夜分开替换、预览</li>
+          <li>包内图片列表按日间/夜间分组显示，多个皮肤包分开各显示各的</li>
+          <li>新增「实验区」：编辑过的皮肤包可直接分享给其他 App 打开</li>
+          <li>包内图片列表：皮肤包与日间/夜间用不同分隔条明显区分，日间/夜间默认折叠可点击展开</li>
+          <li>包内图片分隔条适配夜间模式：自动反色显示</li>
+          <li>实验区覆盖全部工具：加密/融彩等模式加载的包也能分享；融彩转换加载加密键盘包时自动解密</li>
+          <li>实验区面板移到每个工具分区底部，各分区加载的包统一汇总可分享</li>
+          <li>修复实验区分享的文件在百度输入法打不开：补齐文件类型标识</li>
         </ul>
         <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">v4.34 · 2026-11-29</p>
         <ul style="margin:2px 0 8px;padding-left:18px;">
@@ -2145,10 +2170,20 @@ window.__aacDecodeDefault = decode;
         </ul>
       </div>
     </details>
-    </div>
+          <!-- 实验区：编辑过的皮肤包直接分享给其他 App 打开 -->
+      <div class="labPanel" style="display:none;margin:8px 0 0;padding:10px 12px;background:var(--bg-subtle);border-radius:10px;">
+        <div class="labHeader" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <span style="font-size:13px;font-weight:600;color:var(--text-main);">🧪 实验区</span>
+          <span class="labToggle" style="font-size:12px;color:var(--text-secondary);">（点这里展开）</span>
+          <span class="labRefresh" style="margin-left:auto;font-size:12px;color:#1a4c8c;cursor:pointer;">↻ 刷新</span>
+        </div>
+        <div class="labList" style="display:none;flex-direction:column;gap:6px;margin-top:8px;"></div>
+      </div>
+</div>
 
 
     <div class="section" id="sectionEditor">
+
       <div class="text-editor-panel" id="textEditorPanel">
         <div class="text-editor-title"><i class="fa-solid fa-pen-to-square"></i> 文本编辑器 (Info.txt / default.css)</div>
         <div class="text-editor-file-bar">
@@ -2234,9 +2269,19 @@ window.__aacDecodeDefault = decode;
           </div>
         </div>
       </div>
-    </div>
+          <!-- 实验区：编辑过的皮肤包直接分享给其他 App 打开 -->
+      <div class="labPanel" style="display:none;margin:8px 0 0;padding:10px 12px;background:var(--bg-subtle);border-radius:10px;">
+        <div class="labHeader" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <span style="font-size:13px;font-weight:600;color:var(--text-main);">🧪 实验区</span>
+          <span class="labToggle" style="font-size:12px;color:var(--text-secondary);">（点这里展开）</span>
+          <span class="labRefresh" style="margin-left:auto;font-size:12px;color:#1a4c8c;cursor:pointer;">↻ 刷新</span>
+        </div>
+        <div class="labList" style="display:none;flex-direction:column;gap:6px;margin-top:8px;"></div>
+      </div>
+</div>
 
     <div class="section" id="sectionMark">
+
     <div class="font-section">
       <div class="font-section-title"><i class="fa-solid fa-font"></i> 字体溯源打标 (TTF/OTF)</div>
       <div class="font-upload-area" id="fontDropZone">
@@ -2263,9 +2308,19 @@ window.__aacDecodeDefault = decode;
         <pre id="fontExtractContent" style="margin-top:6px;font-size:13px;white-space:pre-wrap;word-break:break-all;"></pre>
       </div>
     </div>
-    </div>
+          <!-- 实验区：编辑过的皮肤包直接分享给其他 App 打开 -->
+      <div class="labPanel" style="display:none;margin:8px 0 0;padding:10px 12px;background:var(--bg-subtle);border-radius:10px;">
+        <div class="labHeader" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <span style="font-size:13px;font-weight:600;color:var(--text-main);">🧪 实验区</span>
+          <span class="labToggle" style="font-size:12px;color:var(--text-secondary);">（点这里展开）</span>
+          <span class="labRefresh" style="margin-left:auto;font-size:12px;color:#1a4c8c;cursor:pointer;">↻ 刷新</span>
+        </div>
+        <div class="labList" style="display:none;flex-direction:column;gap:6px;margin-top:8px;"></div>
+      </div>
+</div>
 
     <div class="section" id="sectionEncrypt">
+
       <div class="mode-tabs" id="encryptModeTabs">
         <button class="mode-tab active" data-encrypt-mode="encrypt"><i class="fa-solid fa-lock"></i> 加密</button>
         <button class="mode-tab" data-encrypt-mode="decrypt"><i class="fa-solid fa-lock-open"></i> 解密</button>
@@ -2309,9 +2364,19 @@ window.__aacDecodeDefault = decode;
         <button class="action-btn secondary" id="encryptClearBtn"><i class="fa-solid fa-trash-can"></i> 清空</button>
       </div>
       <div class="log-box" id="encryptLogBox"></div>
-    </div>
+          <!-- 实验区：编辑过的皮肤包直接分享给其他 App 打开 -->
+      <div class="labPanel" style="display:none;margin:8px 0 0;padding:10px 12px;background:var(--bg-subtle);border-radius:10px;">
+        <div class="labHeader" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <span style="font-size:13px;font-weight:600;color:var(--text-main);">🧪 实验区</span>
+          <span class="labToggle" style="font-size:12px;color:var(--text-secondary);">（点这里展开）</span>
+          <span class="labRefresh" style="margin-left:auto;font-size:12px;color:#1a4c8c;cursor:pointer;">↻ 刷新</span>
+        </div>
+        <div class="labList" style="display:none;flex-direction:column;gap:6px;margin-top:8px;"></div>
+      </div>
+</div>
 
     <div class="section" id="sectionRongcai">
+
       <div id="modePanel">
         <strong>请选择加工模式：</strong><br>
         <button class="mode-btn" id="btnMode1" onclick="setMode('mode1')">模式一：彩底转融合底</button>
@@ -2351,7 +2416,16 @@ window.__aacDecodeDefault = decode;
       </div>
       <div id="rongcaiStatusList" style="font-size:12px; margin-top:10px; max-height:150px; overflow-y:auto;"></div>
       <div class="log-box" id="rongcaiLog"><i class="fa-solid fa-clipboard"></i> 日志区域 · 拖入文件开始</div>
-    </div>
+          <!-- 实验区：编辑过的皮肤包直接分享给其他 App 打开 -->
+      <div class="labPanel" style="display:none;margin:8px 0 0;padding:10px 12px;background:var(--bg-subtle);border-radius:10px;">
+        <div class="labHeader" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <span style="font-size:13px;font-weight:600;color:var(--text-main);">🧪 实验区</span>
+          <span class="labToggle" style="font-size:12px;color:var(--text-secondary);">（点这里展开）</span>
+          <span class="labRefresh" style="margin-left:auto;font-size:12px;color:#1a4c8c;cursor:pointer;">↻ 刷新</span>
+        </div>
+        <div class="labList" style="display:none;flex-direction:column;gap:6px;margin-top:8px;"></div>
+      </div>
+</div>
 
 
 
@@ -2684,6 +2758,10 @@ window.__aacDecodeDefault = decode;
       document.getElementById('skinImgModalClose').addEventListener('click', () => { skinImgModal.style.display = 'none'; });
       /* 记录每个皮肤包里被勾选删除的图片：包名 -> Set(zip内路径) */
       let skinDeleteMap = {};
+      /* 记录每个皮肤包里被替换的图片：包名 -> { zip内路径: File }（保持原命名） */
+      let skinReplaceFileMap = {};
+      let pendingSingleReplace = null;
+      let skinSubGroupState = {};
       let skinThumbUrls = [];
       let skinImgRenderSeq = 0;
       let skinImgPanelOpen = false;
@@ -2691,10 +2769,12 @@ window.__aacDecodeDefault = decode;
         skinImgPanelOpen = !skinImgPanelOpen;
         skinImgList.style.display = skinImgPanelOpen ? 'flex' : 'none';
         document.getElementById('skinImgTip').style.display = skinImgPanelOpen ? 'block' : 'none';
+        document.getElementById('skinImgToolBar').style.display = skinImgPanelOpen ? 'flex' : 'none';
         document.getElementById('skinImgToggle').textContent = skinImgPanelOpen ? '（点这里收起）' : '（点这里展开）';
       });
       function updateSkinReplaceBtnState() {
-        skinReplaceBtn.disabled = !(currentMode === 'skinReplace' && skinReplacePackZip && getFilesToProcess().length > 0);
+        const hasRep = Object.keys(skinReplaceFileMap).some(k => skinReplaceFileMap[k] && Object.keys(skinReplaceFileMap[k]).length > 0);
+        skinReplaceBtn.disabled = !(currentMode === 'skinReplace' && getFilesToProcess().length > 0 && (skinReplacePackZip || hasRep));
       }
       function isSkinImageKey(key) {
         const p = String(key).replace(/\\/g, '/');
@@ -2726,9 +2806,10 @@ window.__aacDecodeDefault = decode;
         for (const file of files) {
           if (!skinDeleteMap[file.name]) skinDeleteMap[file.name] = new Set();
           const delSet = skinDeleteMap[file.name];
+          const repMap = skinReplaceFileMap[file.name] || null;
           let zip;
           try { zip = await JSZip.loadAsync(await file.arrayBuffer()); } catch (e) { continue; }
-          if (seq !== skinImgRenderSeq) return;
+          if (seq !== skinImgRenderSeq) { return; }
           /* 收集包内图片并分组：light / dark / 其他 */
           const imgEntries = [];
           for (const key of Object.keys(zip.files)) {
@@ -2747,10 +2828,10 @@ window.__aacDecodeDefault = decode;
           deleted += imgEntries.filter(ie => delSet.has(ie.key)).length;
           allEntries.push({ imgEntries, delSet });
           const group = document.createElement('div');
-          group.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
+          group.style.cssText = 'display:flex;flex-direction:column;gap:4px;margin-bottom:8px;';
           const title = document.createElement('div');
-          title.style.cssText = 'font-size:12px;font-weight:600;color:var(--text-sub);';
-          title.innerHTML = '<i class="fa-solid fa-box"></i> ' + file.name;
+          title.className = 'skin-pkg-bar';
+          title.innerHTML = '<i class="fa-solid fa-box"></i> ' + file.name + '（' + imgEntries.length + ' 张）';
           group.appendChild(title);
           if (imgEntries.length === 0) {
             const empty = document.createElement('div');
@@ -2758,10 +2839,27 @@ window.__aacDecodeDefault = decode;
             empty.textContent = '（包内没有图片文件）';
             group.appendChild(empty);
           } else {
-            const grid = document.createElement('div');
-            grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:8px;';
             const cellRefs = [];
-            for (const ie of imgEntries) {
+            const subGroups = [['light', '☀️ 日间'], ['dark', '🌙 夜间'], [null, '其他']];
+            for (const [sgKey, sgLabel] of subGroups) {
+              const items = imgEntries.filter(ie => ie.group === sgKey);
+              if (items.length === 0) continue;
+              const stateKey = file.name + '|' + (sgKey || 'other');
+              if (skinSubGroupState[stateKey] === undefined) skinSubGroupState[stateKey] = true;
+              const collapsed0 = skinSubGroupState[stateKey];
+              const subHead = document.createElement('div');
+              subHead.className = 'skin-sub-bar';
+              subHead.textContent = (collapsed0 ? '▸ ' : '▾ ') + sgLabel + '（' + items.length + ' 张）';
+              subHead.addEventListener('click', () => {
+                skinSubGroupState[stateKey] = !skinSubGroupState[stateKey];
+                const nowCollapsed = skinSubGroupState[stateKey];
+                subHead.textContent = (nowCollapsed ? '▸ ' : '▾ ') + sgLabel + '（' + items.length + ' 张）';
+                grid.style.display = nowCollapsed ? 'none' : 'grid';
+              });
+              group.appendChild(subHead);
+              const grid = document.createElement('div');
+              grid.style.cssText = 'display:' + (collapsed0 ? 'none' : 'grid') + ';grid-template-columns:repeat(4,1fr);gap:8px;';
+              for (const ie of items) {
               const isDel = delSet.has(ie.key);
               const cell = document.createElement('div');
               cell.style.cssText = 'display:flex;flex-direction:column;gap:2px;min-width:0;';
@@ -2770,8 +2868,11 @@ window.__aacDecodeDefault = decode;
               const thumb = document.createElement('img');
               thumb.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block;';
               thumb.alt = ie.key;
+              const repFile = repMap ? repMap[ie.key] : null;
+              const isRep = !!repFile;
+              if (isRep) box.style.border = '2px solid #1a9c5b';
               try {
-                const blob = await ie.entry.async('blob');
+                const blob = repFile ? repFile : await ie.entry.async('blob');
                 if (seq !== skinImgRenderSeq) return;
                 const url = URL.createObjectURL(blob);
                 skinThumbUrls.push(url);
@@ -2781,7 +2882,8 @@ window.__aacDecodeDefault = decode;
               /* 点缩略图 = 大图预览 */
               box.addEventListener('click', async () => {
                 try {
-                  const blob = await zip.files[ie.key].async('blob');
+                  const repFile2 = repMap ? repMap[ie.key] : null;
+                  const blob = repFile2 ? repFile2 : await zip.files[ie.key].async('blob');
                   if (skinImgModalImg.src && skinImgModalImg.src.startsWith('blob:')) URL.revokeObjectURL(skinImgModalImg.src);
                   skinImgModalImg.src = URL.createObjectURL(blob);
                   skinImgModalName.textContent = file.name + ' → ' + ie.key;
@@ -2824,8 +2926,32 @@ window.__aacDecodeDefault = decode;
                 }
                 refreshSummary();
               });
+              const repBtn = document.createElement('span');
+              repBtn.textContent = isRep ? '↺' : '⇪';
+              repBtn.title = isRep ? '恢复原图' : '替换此图（保留原命名）';
+              repBtn.style.cssText = 'position:absolute;top:0;left:0;min-width:20px;height:20px;line-height:20px;text-align:center;font-size:12px;border-radius:0 0 8px 0;background:' + (isRep ? 'rgba(26,156,91,0.92);color:#fff;' : 'rgba(30,41,59,0.75);color:#fff;') + 'z-index:2;cursor:pointer;';
+              repBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (isRep) {
+                  delete repMap[ie.key];
+                  renderSkinImageList();
+                  updateSkinReplaceBtnState();
+                } else {
+                  if (!skinReplaceFileMap[file.name]) skinReplaceFileMap[file.name] = {};
+                  pendingSingleReplace = { fileName: file.name, key: ie.key };
+                  const inp = document.getElementById('skinImgReplaceInput');
+                  inp.multiple = false; inp.value = ''; inp.click();
+                }
+              });
+              box.appendChild(repBtn);
               box.appendChild(thumb);
               box.appendChild(badge);
+              if (isRep) {
+                const rmask = document.createElement('span');
+                rmask.textContent = '已替换';
+                rmask.style.cssText = 'position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:10px;color:#fff;background:rgba(26,156,91,0.85);pointer-events:none;';
+                box.appendChild(rmask);
+              }
               if (isDel) {
                 const mask = document.createElement('span');
                 mask.textContent = '已删';
@@ -2841,12 +2967,98 @@ window.__aacDecodeDefault = decode;
               grid.appendChild(cell);
               cellRefs.push({ ie, box, badge, label });
             }
-            group.appendChild(grid);
+              group.appendChild(grid);
+            }
           }
           skinImgList.appendChild(group);
         }
         skinImgSummary.textContent = '共 ' + total + ' 张' + (deleted > 0 ? '，已标记删除 ' + deleted + ' 张' : '');
       }
+
+      /* 把上传图片转成目标扩展名对应的格式（保持原命名，内容跟随原后缀）；gif 无法编码直接原样 */
+      async function imageFileForZipKey(file, key) {
+        const extM = key.toLowerCase().match(/\.([a-z0-9]+)$/);
+        const ext = extM ? extM[1] : 'png';
+        const fExtM = file.name.toLowerCase().match(/\.([a-z0-9]+)$/);
+        const fExt = fExtM ? fExtM[1] : '';
+        if (fExt === ext || ext === 'gif') return file;
+        try {
+          const bmp = await createImageBitmap(file);
+          const cv = document.createElement('canvas');
+          cv.width = bmp.width; cv.height = bmp.height;
+          cv.getContext('2d').drawImage(bmp, 0, 0);
+          const mime = (ext === 'jpg' || ext === 'jpeg') ? 'image/jpeg' : ext === 'webp' ? 'image/webp' : 'image/png';
+          const blob = await new Promise(r => cv.toBlob(r, mime, 0.92));
+          if (blob) return new File([blob], file.name.replace(/\.[^.]*$/, '') + '.' + ext, { type: mime });
+        } catch (e) {}
+        return file;
+      }
+
+      function collectSkinImgGroup(key) {
+        const p = String(key).replace(/\\/g, '/');
+        const segs = p.split('/');
+        const dirs = segs.slice(0, -1).map(x => x.toLowerCase());
+        return dirs.some(d => d === 'light' || d === '日间') ? 'light'
+          : dirs.some(d => d === 'dark' || d === '夜间') ? 'dark' : null;
+      }
+
+      /* 批量替换：按文件名匹配包内同名图片，按范围（全部/仅日间/仅夜间）过滤 */
+      async function applyBatchSkinImgReplace(fileList) {
+        const files = getFilesToProcess();
+        if (!files || files.length === 0) { alert('请先导入皮肤包'); return; }
+        const scope = document.getElementById('skinImgReplaceScope').value;
+        let matched = 0;
+        const unmatched = [];
+        for (const file of files) {
+          let zip;
+          try { zip = await JSZip.loadAsync(await file.arrayBuffer()); } catch (e) { continue; }
+          if (!skinReplaceFileMap[file.name]) skinReplaceFileMap[file.name] = {};
+          const repMap = skinReplaceFileMap[file.name];
+          for (const f of fileList) {
+            const base = f.name.toLowerCase();
+            let hit = false;
+            for (const k of Object.keys(zip.files)) {
+              const entry = zip.files[k];
+              if (entry.dir || !isSkinImageKey(k)) continue;
+              if (isGSCopyrightFile(k) || isMacJunkEntry(k) || isLightDarkDemoFile(k)) continue;
+              const p = k.replace(/\\/g, '/');
+              if (p.split('/').pop().toLowerCase() !== base) continue;
+              const group = collectSkinImgGroup(k);
+              if (scope === 'light' && group !== 'light') continue;
+              if (scope === 'dark' && group !== 'dark') continue;
+              repMap[k] = f; hit = true; matched++;
+            }
+            if (!hit) unmatched.push(f.name);
+          }
+        }
+        renderSkinImageList();
+        updateSkinReplaceBtnState();
+        let msg = '已标记替换 ' + matched + ' 张图片';
+        if (unmatched.length > 0) msg += '，' + unmatched.length + ' 张在包内没找到同名图片：' + unmatched.slice(0, 5).join('、') + (unmatched.length > 5 ? ' 等' : '');
+        alert(msg);
+      }
+
+      const skinImgReplaceInput = document.getElementById('skinImgReplaceInput');
+      skinImgReplaceInput.addEventListener('change', async () => {
+        const list = Array.from(skinImgReplaceInput.files || []);
+        if (list.length === 0) return;
+        if (pendingSingleReplace && list.length === 1) {
+          const { fileName, key } = pendingSingleReplace;
+          if (!skinReplaceFileMap[fileName]) skinReplaceFileMap[fileName] = {};
+          skinReplaceFileMap[fileName][key] = list[0];
+          pendingSingleReplace = null;
+          renderSkinImageList();
+        } else {
+          await applyBatchSkinImgReplace(list);
+        }
+        updateSkinReplaceBtnState();
+        skinImgReplaceInput.value = '';
+      });
+      document.getElementById('skinImgBatchReplaceBtn').addEventListener('click', () => {
+        pendingSingleReplace = null;
+        const inp = document.getElementById('skinImgReplaceInput');
+        inp.multiple = true; inp.value = ''; inp.click();
+      });
 
       const audioGenArea = document.getElementById('audioGenArea');
       const audioGenInput = document.getElementById('audioGenInput');
@@ -2968,12 +3180,32 @@ window.__aacDecodeDefault = decode;
 
       let sharedFiles = [];
 
+      function fileTypeForName(name) {
+        const ext = String(name || '').split('.').pop().toLowerCase();
+        if (ext === 'zip' || ext === 'bdi' || ext === 'bds') return 'application/zip';
+        if (ext === 'png') return 'image/png';
+        if (ext === 'ttf') return 'font/ttf';
+        if (ext === 'otf') return 'font/otf';
+        return 'application/octet-stream';
+      }
+      /* iOS 分享要求文件带类型，type 为空时对端 App 可能收到无后缀文件打不开 */
+      function ensureFileType(f) {
+        if (f instanceof File && f.type) return f;
+        const name = (f && f.name) || '未命名';
+        return new File([f], name, { type: fileTypeForName(name) });
+      }
+      function markLzOut(f, src) { try { if (f && typeof f === 'object' && !f.__lzOut) f.__lzOut = src || '已处理'; } catch (e) {} }
+
       function setSharedFiles(files, source) {
-        sharedFiles = files.map(f => ({
-          name: f.name || '未命名',
-          file: f instanceof File ? f : new File([f], f.name || '未命名'),
-          source: source || '未知'
-        }));
+        sharedFiles = files.map(f => {
+          const ff = ensureFileType(f);
+          markLzOut(ff, source);
+          return {
+            name: f.name || '未命名',
+            file: ff,
+            source: source || '未知'
+          };
+        });
         refreshContinueButtons();
       }
 
@@ -2987,6 +3219,7 @@ window.__aacDecodeDefault = decode;
         }
         if (encryptContinueBtn) encryptContinueBtn.disabled = !has;
         if (rongcaiContinueBtn) rongcaiContinueBtn.disabled = !has;
+        try { renderLabList(); } catch (e) {}
       }
 
       function clearEditorSessions() {
@@ -3022,7 +3255,9 @@ window.__aacDecodeDefault = decode;
               type: 'blob', compression: 'DEFLATE',
               compressionOptions: { level: 1 }
             });
-            newSelected.push(new File([outBlob], f.name, { type: 'application/zip' }));
+            const nf = new File([outBlob], f.name, { type: 'application/zip' });
+            markLzOut(nf, '编辑');
+            newSelected.push(nf);
             session.edited = false;
           }
           selectedFiles = newSelected;
@@ -3491,7 +3726,79 @@ window.__aacDecodeDefault = decode;
         }
       });
 
+      /* 实验区：把当前文件池里的包直接分享给其他 App 打开 */
+      let labPanelOpen = false;
+      function renderLabList() {
+        try {
+          const seen = new Set();
+          const files = [];
+          const addLabFile = (f) => { if (!f || !f.name) return; const k = f.name + '|' + f.size; if (seen.has(k)) return; seen.add(k); files.push(f); };
+          (getFilesToProcess() || []).forEach(addLabFile);
+          try { (sharedFiles || []).forEach(x => addLabFile(x && (x.file || x))); } catch (e) {}
+          try { const lp = window.__labPools || {}; (lp.encrypt || []).forEach(x => addLabFile(x && (x.file || x))); } catch (e) {}
+          try { const lp2 = window.__labPools || {}; (lp2.rongcai || []).forEach(addLabFile); } catch (e) {}
+          const panels = Array.from(document.querySelectorAll('.labPanel'));
+          const lists = Array.from(document.querySelectorAll('.labList'));
+          if (panels.length === 0) return;
+          if (!files || files.length === 0) { panels.forEach(p => p.style.display = 'none'); return; }
+          panels.forEach(p => p.style.display = 'block');
+          for (const list of lists) {
+            list.innerHTML = '';
+            for (const f of files) {
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--item-bg);border-radius:8px;';
+            const tag = document.createElement('span');
+            const isOut = !!f.__lzOut;
+            tag.style.cssText = 'font-size:10px;padding:2px 6px;border-radius:6px;flex-shrink:0;' + (isOut ? 'background:#e6f4e6;color:#1a7a2a;' : 'background:#eef1f5;color:#8a94a3;');
+            tag.textContent = isOut ? '已处理' : '原版';
+            row.appendChild(tag);
+            const name = document.createElement('span');
+            name.style.cssText = 'font-size:12px;color:var(--text-main);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+            name.textContent = f.name + '（' + formatSize(f.size) + '）';
+            const btn = document.createElement('button');
+            btn.className = 'action-btn secondary';
+            btn.style.cssText = 'padding:4px 10px;font-size:12px;flex-shrink:0;';
+            btn.innerHTML = '<i class="fa-solid fa-share-nodes"></i> 分享';
+            btn.addEventListener('click', async () => {
+              try {
+                const shareFile = ensureFileType(f);
+                if (navigator.canShare && navigator.canShare({ files: [shareFile] })) {
+                  await navigator.share({ files: [shareFile], title: f.name });
+                  log('📤 已打开分享面板: ' + f.name);
+                } else {
+                  alert('当前环境不支持直接分享文件，已改为下载');
+                  saveAs(f, f.name);
+                }
+              } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                alert('分享失败: ' + (err && err.message ? err.message : err));
+              }
+            });
+            row.appendChild(name);
+            row.appendChild(btn);
+            list.appendChild(row);
+            }
+          }
+        } catch (e) {}
+      }
+      document.querySelectorAll('.labHeader').forEach((labHeader) => {
+        labHeader.addEventListener('click', (e) => {
+          if (e.target && e.target.classList && e.target.classList.contains('labRefresh')) return;
+          const panel = labHeader.closest('.labPanel');
+          const list = panel.querySelector('.labList');
+          const toggle = panel.querySelector('.labToggle');
+          const open = list.style.display === 'flex';
+          list.style.display = open ? 'none' : 'flex';
+          toggle.textContent = open ? '（点这里收起）' : '（点这里展开）';
+          if (!open) renderLabList();
+        });
+      });
+      document.querySelectorAll('.labRefresh').forEach((r) => {
+        r.addEventListener('click', (e) => { e.stopPropagation(); renderLabList(); });
+      });
+
       function updateFileStatus(files) {
+        if (!files || files.length === 0) { try { document.querySelectorAll('.labPanel').forEach(p => p.style.display = 'none'); } catch (e) {} }
         if (files && files.length > 0) {
           clearFilesBtn.disabled = false;
           const totalSize = files.reduce((acc, f) => acc + f.size, 0);
@@ -3499,6 +3806,7 @@ window.__aacDecodeDefault = decode;
           fileName.textContent = files.length === 1 ? files[0].name : (files[0].name + ' 等 ' + files.length + ' 个文件');
           fileSize.textContent = files.length > 1 ? (files.length + ' 个 · ' + formatSize(totalSize)) : formatSize(totalSize);
           renderFileListPanel(files);
+          try { renderLabList(); } catch (e) {}
           
           let dir = '';
           if (currentMode === 'bds2bdi') dir = '→ iOS';
@@ -4263,6 +4571,7 @@ window.__aacDecodeDefault = decode;
             ? applyTimeStampToName(editorActiveFileName.replace(/\.(bds|bdi|zip)$/i, '') + '.zip')
             : applyTimeStampToName(editorActiveFileName);
           const outFile = new File([outBlob], outName, { type: 'application/zip' });
+          markLzOut(outFile, '文本编辑器');
 
           let replaced = false;
           const newSelected = selectedFiles.map(f => {
@@ -6481,7 +6790,8 @@ window.__aacDecodeDefault = decode;
         await flushEditorToFiles();
         const filesToProcess = getFilesToProcess();
         if (!filesToProcess || filesToProcess.length === 0) { alert('请先上传皮肤包'); return; }
-        if (!skinReplacePackZip) { alert('请先上传皮肤替换包 (.zip)'); return; }
+        const hasRepPending = Object.keys(skinReplaceFileMap).some(k => skinReplaceFileMap[k] && Object.keys(skinReplaceFileMap[k]).length > 0);
+        if (!skinReplacePackZip && !hasRepPending) { alert('请先上传皮肤替换包 (.zip)'); return; }
         skinReplaceBtn.disabled = true;
         skinReplaceBtn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 替换中...';
         clearLog();
@@ -6508,6 +6818,15 @@ window.__aacDecodeDefault = decode;
                   if (zip.files[key] && !zip.files[key].dir) { zip.remove(key); removed++; }
                 }
                 if (removed > 0) log('🗑️ 已删除勾选的图片 × ' + removed);
+              }
+              /* 应用替换的包内图片（保持原命名） */
+              const repMapOut = skinReplaceFileMap[file.name];
+              if (repMapOut) {
+                let repN = 0;
+                for (const rk of Object.keys(repMapOut)) {
+                  if (zip.files[rk] && !zip.files[rk].dir) { zip.file(rk, await imageFileForZipKey(repMapOut[rk], rk)); repN++; }
+                }
+                if (repN > 0) log('🖼️ 已替换包内图片 × ' + repN);
               }
               const res = await replaceImagesInSkin(zip, skinReplaceImages, log);
               sanitizeZipEntries(zip, log);
@@ -7661,6 +7980,7 @@ window.__aacDecodeDefault = decode;
             audioReplaceNameRow.style.display = 'none';
             skinReplaceBtn.style.display = 'inline-flex';
             genAudioBtn.style.display = 'none';
+            renderSkinImageList();
           } else if (currentMode === 'audioVolume') {
             uploadIcon.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
             uploadText.textContent = '上传皮肤包调节音效音量';
@@ -7690,12 +8010,15 @@ window.__aacDecodeDefault = decode;
           volPreviewStop();
           audioVolumeList.innerHTML = '';
           skinDeleteMap = {};
+          skinReplaceFileMap = {};
+          pendingSingleReplace = null;
           skinImgPanelOpen = false;
           audioReplaceCustomName.value = '';
           audioExtractCustomName.value = '';
           clearEditorSessions();
           updateFileStatus(null);
           clearLog();
+          renderSkinImageList();
                   });
       });
 
@@ -7734,29 +8057,30 @@ window.__aacDecodeDefault = decode;
       async function autoDecryptBuffer(arrayBuffer, fileName) {
         if (await canOpenAsZip(arrayBuffer)) {
           const cleaned = await sanitizeSkinBuffer(new Uint8Array(arrayBuffer), log);
-          return { buffer: cleaned.data.buffer, decrypted: false, method: null, status: cleaned.cleaned ? '无加密（已清理）' : '无加密' };
+          return { buffer: cleaned.data.buffer, decrypted: false, method: null, status: cleaned.cleaned ? '无加密（已清理）' : '无加密', raw: arrayBuffer };
         }
 
         let r = pseudoDecryptHard(new Uint8Array(arrayBuffer));
         if (await canOpenAsZip(r.data.buffer)) {
           log('🔓 检测到伪加密，已自动解密: ' + fileName);
           const cleaned = await sanitizeSkinBuffer(r.data, log);
-          return { buffer: cleaned.data.buffer, decrypted: true, method: 'pseudo', status: '伪加密' };
+          return { buffer: cleaned.data.buffer, decrypted: true, method: 'pseudo', status: '伪加密', raw: r.data };
         }
 
         const r2 = bdsDecrypt(r.data);
         if (r2 && await canOpenAsZip(r2.data.buffer)) {
           log('🔓 检测到 BDS 加密，已自动解密: ' + fileName);
           const cleaned = await sanitizeSkinBuffer(r2.data, log);
-          return { buffer: cleaned.data.buffer, decrypted: true, method: 'bds', status: 'BDS加密' };
+          return { buffer: cleaned.data.buffer, decrypted: true, method: 'bds', status: 'BDS加密', raw: r2.data };
         }
 
         log('⚠️ 无法识别加密方式，保留原文件: ' + fileName);
-        return { buffer: arrayBuffer, decrypted: false, method: null, status: '无法识别' };
+        return { buffer: arrayBuffer, decrypted: false, method: null, status: '无法识别', raw: arrayBuffer };
       }
 
       async function autoDecryptFileList(files, sourceLabel) {
         const out = [];
+        const outRaws = [];
         let decryptedCount = 0;
         const methods = { pseudo: 0, bds: 0 };
         for (const f of files) {
@@ -7765,6 +8089,7 @@ window.__aacDecodeDefault = decode;
             const r = await autoDecryptBuffer(ab, f.name);
             if (r.buffer !== ab) {
               out.push(new File([r.buffer], f.name, { type: f.type || 'application/zip' }));
+              outRaws.push(r.raw || null);
               if (r.decrypted) {
                 decryptedCount++;
                 if (r.method === 'pseudo') methods.pseudo++;
@@ -7772,13 +8097,15 @@ window.__aacDecodeDefault = decode;
               }
             } else {
               out.push(f);
+              outRaws.push(null);
             }
           } catch (err) {
             log('⚠️ 检测失败，按原样使用: ' + f.name + ' (' + err.message + ')');
             out.push(f);
+            outRaws.push(null);
           }
         }
-        return { files: out, total: files.length, decryptedCount, methods };
+        return { files: out, raws: outRaws, total: files.length, decryptedCount, methods };
       }
 
       function maybeShowDecryptToast(result, totalFromCaller) {
@@ -7881,6 +8208,8 @@ window.__aacDecodeDefault = decode;
         skinReplaceImages = { light: [], dark: [], demo: null };
         skinReplacePackStatus.style.display = 'none';
         skinDeleteMap = {};
+        skinReplaceFileMap = {};
+        pendingSingleReplace = null;
         skinImgPanelOpen = false;
         isCompressed = false;
         clearEditorSessions();
@@ -8492,6 +8821,8 @@ window.__aacDecodeDefault = decode;
       }
 
       function renderEncryptFileList() {
+        try { window.__labPools = window.__labPools || {}; window.__labPools.encrypt = encryptFileItems.map(x => x.file); } catch (e) {}
+        try { renderLabList(); } catch (e) {}
         if (encryptFileItems.length === 0) {
           encryptFileList.classList.remove('show');
           encryptFileList.innerHTML = '';
@@ -8759,6 +9090,7 @@ window.__aacDecodeDefault = decode;
 
         let rongcaiSourceFiles = [];
         let rongcaiSourceZips = [];
+        let rongcaiSourceBufs = [];
         let rongcaiOutputZips = [];
         let rongcaiOutputNames = [];
         let rongcaiCurrentMode = 'mode3';
@@ -8782,6 +9114,7 @@ window.__aacDecodeDefault = decode;
         rongcaiClearBtn.addEventListener('click', () => {
           rongcaiSourceFiles = [];
           rongcaiSourceZips = [];
+          rongcaiSourceBufs = [];
           rongcaiResetUI();
           rongcaiLog.innerText = '';
           rongcaiClearBtn.disabled = true;
@@ -8827,6 +9160,7 @@ window.__aacDecodeDefault = decode;
             rongcaiLog.innerText = '';
             rongcaiResetUI();
             rongcaiSourceZips = [];
+            rongcaiSourceBufs = [];
           }
           const newFiles = [];
           for (const f of files) {
@@ -8835,10 +9169,14 @@ window.__aacDecodeDefault = decode;
             newFiles.push(f);
           }
           if (newFiles.length === 0) { rongcaiLogMsg('没有新增文件'); return; }
-          rongcaiSourceFiles = appendMode ? rongcaiSourceFiles.concat(newFiles) : newFiles;
-          rongcaiLogMsg(`📂 ${appendMode ? '继续添加' : '接收批量文件'}：${newFiles.length} 个（共 ${rongcaiSourceFiles.length} 个）`);
-          for (let i = 0; i < newFiles.length; i++) {
-            const file = newFiles[i];
+          const decResult = await autoDecryptFileList(newFiles, '融彩转换');
+          if (decResult.decryptedCount > 0) rongcaiLogMsg('🔓 已自动解密 ' + decResult.decryptedCount + ' 个加密键盘包');
+          const decFiles = decResult.files;
+          const decRaws = decResult.raws || [];
+          rongcaiSourceFiles = appendMode ? rongcaiSourceFiles.concat(decFiles) : decFiles;
+          rongcaiLogMsg(`📂 ${appendMode ? '继续添加' : '接收批量文件'}：${decFiles.length} 个（共 ${rongcaiSourceFiles.length} 个）`);
+          for (let i = 0; i < decFiles.length; i++) {
+            const file = decFiles[i];
             const name = file.name.toLowerCase();
             if (!name.endsWith('.bdi') && !name.endsWith('.bds') && !name.endsWith('.zip')) {
               rongcaiLogMsg(`❌ 跳过不支持文件：${file.name}`);
@@ -8849,6 +9187,7 @@ window.__aacDecodeDefault = decode;
               const zip = await JSZip.loadAsync(buf);
               removeGSCopyrightFromZip(zip, rongcaiLogMsg);
               rongcaiSourceZips.push(zip);
+              rongcaiSourceBufs.push(decRaws[i] || buf);
               rongcaiLogMsg(`✅ 解析成功：${file.name}`);
             } catch (err) {
               rongcaiLogMsg(`❌ 解析失败：${file.name} (${err.message})`);
@@ -8859,6 +9198,8 @@ window.__aacDecodeDefault = decode;
             rongcaiClearBtn.disabled = false;
             rongcaiSetStatus(`已加载 ${rongcaiSourceZips.length} 个，可处理`, true);
           }
+          try { window.__labPools = window.__labPools || {}; window.__labPools.rongcai = rongcaiSourceFiles; } catch (e) {}
+          try { renderLabList(); } catch (e) {}
         }
 
         window.__rongcaiLoadFiles = rongcaiLoadFiles;
@@ -8959,6 +9300,140 @@ window.__aacDecodeDefault = decode;
           });
         }
 
+
+      /* 按原包容器重打包：未变化条目的头信息与数据原样保留，仅替换内容有变化的条目，避免重新序列化改变包结构（原包结构可被百度输入法识别）。失败返回 null，由调用方回退 JSZip 重新生成 */
+                  async function repackZipPreserving(originalData, zip) {
+        const orig = originalData instanceof Uint8Array ? originalData : new Uint8Array(originalData);
+        function rd16(p) { return orig[p] | (orig[p + 1] << 8); }
+        function rd32(p) { return (orig[p] | (orig[p + 1] << 8) | (orig[p + 2] << 16) | (orig[p + 3] << 24)) >>> 0; }
+        let eocdPos = -1;
+        for (let i = orig.length - 22; i >= 0; i--) {
+          if (orig[i] === 0x50 && orig[i + 1] === 0x4B && orig[i + 2] === 0x05 && orig[i + 3] === 0x06) { eocdPos = i; break; }
+        }
+        if (eocdPos < 0) return null;
+        const totalEntries = rd16(eocdPos + 10);
+        const cdOffset = rd32(eocdPos + 16);
+        const eocdCommentLen = rd16(eocdPos + 20);
+        const entries = [];
+        let pos = cdOffset;
+        for (let i = 0; i < totalEntries; i++) {
+          if (!(orig[pos] === 0x50 && orig[pos + 1] === 0x4B && orig[pos + 2] === 0x01 && orig[pos + 3] === 0x02)) return null;
+          const nameLen = rd16(pos + 28), extraLen = rd16(pos + 30), commentLen = rd16(pos + 32);
+          entries.push({
+            cOff: pos, method: rd16(pos + 10), crc: rd32(pos + 16), csize: rd32(pos + 20), usize: rd32(pos + 24),
+            nameLen: nameLen, extraLen: extraLen, commentLen: commentLen, localOff: rd32(pos + 42),
+            name: new TextDecoder().decode(orig.subarray(pos + 46, pos + 46 + nameLen))
+          });
+          pos += 46 + nameLen + extraLen + commentLen;
+        }
+        if (pos > eocdPos) return null;
+        const byLocal = entries.slice().sort((a, b) => a.localOff - b.localOff);
+        for (let i = 0; i < byLocal.length; i++) {
+          const end = i + 1 < byLocal.length ? byLocal[i + 1].localOff : cdOffset;
+          if (byLocal[i].localOff + 30 > end) return null;
+          byLocal[i].spanEnd = end;
+        }
+        const removedSet = new Set();
+        let matched = 0;
+        for (const e of entries) {
+          if (zip.file(e.name) === null) removedSet.add(e.name); else matched++;
+        }
+        if (matched === 0) return null;
+        const origZip = await JSZip.loadAsync(orig.buffer.slice(orig.byteOffset, orig.byteOffset + orig.byteLength));
+        const changedNames = new Map();
+        for (const e of entries) {
+          if (removedSet.has(e.name) || e.name.endsWith('/')) continue;
+          const cur = zip.file(e.name), prev = origZip.file(e.name);
+          if (!cur || !prev) continue;
+          const a = await prev.async('uint8array');
+          const b = await cur.async('uint8array');
+          if (a.length !== b.length) { changedNames.set(e.name, b); continue; }
+          let same = true;
+          for (let i = 0; i < a.length; i++) { if (a[i] !== b[i]) { same = false; break; } }
+          if (!same) changedNames.set(e.name, b);
+        }
+        const changedSet = new Set(changedNames.keys());
+        const parts = [];
+        let offset = 0;
+        const newLocalOff = {};
+        for (const e of byLocal) {
+          if (removedSet.has(e.name)) continue;
+          if (!changedSet.has(e.name)) {
+            parts.push(orig.slice(e.localOff, e.spanEnd));
+            newLocalOff[e.name] = offset;
+            offset += e.spanEnd - e.localOff;
+          } else {
+            const content = changedNames.get(e.name);
+            const ln = rd16(e.localOff + 26);
+            const nameBytes = orig.slice(e.localOff + 30, e.localOff + 30 + ln);
+            const flags = rd16(e.localOff + 6) & ~0x0009;
+            const lh = new Uint8Array(30 + nameBytes.length);
+            lh[0] = 0x50; lh[1] = 0x4B; lh[2] = 0x03; lh[3] = 0x04;
+            lh.set(orig.subarray(e.localOff + 4, e.localOff + 6), 4);
+            lh[6] = flags & 0xFF; lh[7] = (flags >> 8) & 0xFF;
+            const crc = crc32Of(content);
+            const sz = content.length;
+            lh.set(orig.subarray(e.localOff + 10, e.localOff + 14), 10);
+            lh[14] = crc & 0xFF; lh[15] = (crc >>> 8) & 0xFF; lh[16] = (crc >>> 16) & 0xFF; lh[17] = (crc >>> 24) & 0xFF;
+            lh[18] = sz & 0xFF; lh[19] = (sz >>> 8) & 0xFF; lh[20] = (sz >>> 16) & 0xFF; lh[21] = (sz >>> 24) & 0xFF;
+            lh[22] = lh[18]; lh[23] = lh[19]; lh[24] = lh[20]; lh[25] = lh[21];
+            lh[26] = nameBytes.length & 0xFF; lh[27] = (nameBytes.length >> 8) & 0xFF;
+            lh.set(nameBytes, 30);
+            parts.push(lh); parts.push(content);
+            newLocalOff[e.name] = offset;
+            offset += lh.length + content.length;
+          }
+        }
+        const cdStart = offset;
+        let count = 0;
+        for (const e of entries) {
+          if (removedSet.has(e.name)) continue;
+          count++;
+          const chLen = 46 + e.nameLen + e.extraLen + e.commentLen;
+          const c = orig.slice(e.cOff, e.cOff + chLen);
+          if (changedSet.has(e.name)) {
+            const content = changedNames.get(e.name);
+            const crc = crc32Of(content);
+            const fl = rd16(e.cOff + 8) & ~0x0009;
+            c[8] = fl & 0xFF; c[9] = (fl >> 8) & 0xFF;
+            c[10] = 0; c[11] = 0;
+            c[16] = crc & 0xFF; c[17] = (crc >>> 8) & 0xFF; c[18] = (crc >>> 16) & 0xFF; c[19] = (crc >>> 24) & 0xFF;
+            const sz = content.length;
+            c[20] = sz & 0xFF; c[21] = (sz >>> 8) & 0xFF; c[22] = (sz >>> 16) & 0xFF; c[23] = (sz >>> 24) & 0xFF;
+            c[24] = c[20]; c[25] = c[21]; c[26] = c[22]; c[27] = c[23];
+          }
+          const lo = newLocalOff[e.name];
+          c[42] = lo & 0xFF; c[43] = (lo >>> 8) & 0xFF; c[44] = (lo >>> 16) & 0xFF; c[45] = (lo >>> 24) & 0xFF;
+          parts.push(c);
+          offset += chLen;
+        }
+        const cdSize = offset - cdStart;
+        const eocd = new Uint8Array(22 + eocdCommentLen);
+        eocd[0] = 0x50; eocd[1] = 0x4B; eocd[2] = 0x05; eocd[3] = 0x06;
+        eocd[8] = count & 0xFF; eocd[9] = (count >> 8) & 0xFF;
+        eocd[10] = eocd[8]; eocd[11] = eocd[9];
+        eocd[12] = cdSize & 0xFF; eocd[13] = (cdSize >>> 8) & 0xFF; eocd[14] = (cdSize >>> 16) & 0xFF; eocd[15] = (cdSize >>> 24) & 0xFF;
+        eocd[16] = cdStart & 0xFF; eocd[17] = (cdStart >>> 8) & 0xFF; eocd[18] = (cdStart >>> 16) & 0xFF; eocd[19] = (cdStart >>> 24) & 0xFF;
+        eocd[20] = eocdCommentLen & 0xFF; eocd[21] = (eocdCommentLen >> 8) & 0xFF;
+        if (eocdCommentLen > 0) eocd.set(orig.subarray(eocdPos + 22, eocdPos + 22 + eocdCommentLen), 22);
+        parts.push(eocd);
+        let total = 0;
+        for (const p of parts) total += p.length;
+        const outBuf = new Uint8Array(total);
+        let o = 0;
+        for (const p of parts) { outBuf.set(p, o); o += p.length; }
+        return outBuf.buffer;
+      }
+      const CRC32_TABLE = (function() {
+        const t = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c; }
+        return t;
+      })();
+      function crc32Of(u8) {
+        let c = 0xFFFFFFFF;
+        for (let i = 0; i < u8.length; i++) c = CRC32_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
         window.startProcess = async function() {
           if (rongcaiSourceZips.length === 0) {
             rongcaiLogMsg('⚠️ 请先加载有效文件');
@@ -9036,7 +9511,11 @@ window.__aacDecodeDefault = decode;
               }
               outputName = applyTimeStampToName(outputName);
               removeGSCopyrightFromZip(zip, rongcaiLogMsg);
-              const zipBuf = await zip.generateAsync({ type: "arraybuffer", compression: "DEFLATE" });
+              let zipBuf = null;
+              try {
+                if (rongcaiSourceBufs[i]) zipBuf = await repackZipPreserving(rongcaiSourceBufs[i], zip);
+              } catch (rpErr) { zipBuf = null; }
+              if (!zipBuf) zipBuf = await zip.generateAsync({ type: "arraybuffer", compression: "DEFLATE" });
               rongcaiOutputZips.push(new Blob([zipBuf], { type: 'application/zip' }));
               rongcaiOutputNames.push(outputName);
               const div = document.createElement('div');
@@ -9058,7 +9537,7 @@ window.__aacDecodeDefault = decode;
             rongcaiDlBtn.disabled = false;
             rongcaiLogMsg('📦 全部打包完成，可下载');
             rongcaiSetStatus(`处理完成：成功 ${rongcaiOutputZips.length} 个 ✅`, true);
-            const outFiles = rongcaiOutputZips.map((blob, i) => new File([blob], rongcaiOutputName(i)));
+            const outFiles = rongcaiOutputZips.map((blob, i) => new File([blob], rongcaiOutputName(i), { type: 'application/zip' }));
             setSharedFiles(outFiles, '融彩转换');
             rongcaiLogMsg('📥 处理结果已暂存到“继续编辑”池，可继续其他操作');
           } else {
