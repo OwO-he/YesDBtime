@@ -2110,16 +2110,17 @@ window.__aacDecodeDefault = decode;
       <summary style="padding:10px 16px;font-size:0.82rem;font-weight:600;color:var(--text-main);cursor:pointer;user-select:none;list-style-position:inside;"><i class="fa-solid fa-scroll"></i> 更新日志</summary>
       <div style="padding:2px 16px 12px;font-size:0.76rem;color:var(--text-light);line-height:1.7;">
         <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">v4.35 · 2026-11-29</p>
-        <ul style="margin:2px 0 8px;padding-left:18px;">
-          <li>转换自动识别安卓/iOS 方向</li>
-          <li>新增音量调节：真实改写包内音效，单个或全部，最高 1000%，可开关和响度拉满</li>
-          <li>修复部分音效音量调节不生效</li>
-          <li>新增修复按键黑线</li>
-          <li>新增替换包内图片：保留原命名，批量、日夜分开，按包和日夜分组</li>
-          <li>新增实验区：处理过的包直接分享，标注已处理/原版，全工具通用</li>
-          <li>修复解密后 GSCopyright.json 残留</li>
-          <li>融彩输出按原包结构重打包，修复导入恢复默认</li>
-          <li>提取音效支持自定义包名；打标后自动清空输入框</li>
+                <ul style="margin:2px 0 8px;padding-left:18px;">
+          <li>新增音量调节：真实改写包内音效，最高 1000%</li>
+          <li>新增替换包内图片：保留原命名，批量、日夜分开</li>
+          <li>新增实验区：处理过的包直接分享，标注已处理/原版</li>
+          <li>新增 til 乱码切片和安卓形态切片乱序、真切片、切成多篇，解密可还原</li>
+          <li>加密按后缀自动选方式，也可手动选择；解密和恢复命名不再默认勾选乱码选项</li>
+          <li>转换自动识别安卓/iOS 方向；提取音效支持自定义包名</li>
+          <li>修复加密/解密/恢复命名模式间串包，继续编辑只导已处理的包</li>
+          <li>修复按键黑线、部分音效音量调节不生效</li>
+          <li>修复解密后 GSCopyright.json 残留、融彩导入恢复默认</li>
+          <li>修复安卓切片白屏和跨目录断链</li>
         </ul>
         <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">v4.34 · 2026-11-29</p>
         <ul style="margin:2px 0 8px;padding-left:18px;">
@@ -2157,6 +2158,10 @@ window.__aacDecodeDefault = decode;
           <li>自动补齐缺失后缀，修复 ogg 变 0KB 和转换卡死问题</li>
           <li>新增音效试听，修复多音频命名互相覆盖</li>
           <li>日志栏悬浮可收起，修复工具栏超出屏幕</li>
+          <li>iOS 形态包同样切成多篇：作者包里被截断的 SOURCE_RECT 自动补全后照常拆分；css 引用了 til 里不存在标签的（作者包自身悬空）整包保留不切，保证正常使用</li>
+          <li>切片更细：超过 8 片就拆（对齐作者粒度，平均每片不到 10 个按键），整包切片数量翻倍</li>
+          <li>css 引用了不存在标签的图也照切：保留原文件供悬空引用，其余标签正常切走，包内能切的图全部切净</li>
+          <li>悬空引用的图改为完全照切并移除原文件（与作者切后包一致，悬空引用本就解析失败不影响显示）；弹窗图标按固定路径读取，维持不切</li><li>新增切片还原：恢复命名时按包内记录自动把切片图拼回原整图（像素、til 段、引用一并还原；PNG 字节与作者原包可能略有差异，需字节级原版请留原包）</li><li>切片还原体积优化：拼回的整图自动改用逐行滤波加高压缩编码（纯色图转索引色），恢复后的包明显变小</li><li>修复切片还原黑线：原包切片矩形有重叠，拼回时同一像素被叠加多次导致半透明边缘变黑变实；现改为每个像素只写一次，还原结果与原包逐像素一致</li>
         </ul>
       </div>
     </details>
@@ -2318,19 +2323,24 @@ window.__aacDecodeDefault = decode;
       </div>
       <div class="encrypt-options" id="encryptOptionGroup">
         <label>
-          <input type="radio" name="encryptType" value="bdiOnly" checked>
+          <input type="radio" name="encryptType" value="bdiOnly">
           <span style="font-weight:600;">统一伪加密 (.bdi方式)</span>
           <span style="font-weight:400;color:var(--text-light);">—— 适用于所有后缀，修改加密标志位</span>
         </label>
         <label>
-          <input type="radio" name="encryptType" value="bdiBdsSplit">
+          <input type="radio" name="encryptType" value="bdiBdsSplit" checked>
           <span style="font-weight:600;">区分加密 (.bds 破坏CD / .bdi 伪加密)</span>
-          <span style="font-weight:400;color:var(--text-light);">—— .bds 用 BDS 方式，.bdi / .zip 用伪加密</span>
+          <span style="font-weight:400;color:var(--text-light);">—— .bds 用 BDS 方式，.bdi / .zip 用伪加密，混导自动各走各的</span>
         </label>
         <label style="flex-basis:100%;">
           <input type="checkbox" id="encryptRename" checked>
           <span style="font-weight:600;"><i class="fa-solid fa-shuffle"></i> 乱码命名（防拆包替换）</span>
           <span style="font-weight:400;color:var(--text-light);">—— 加密时把 res 内图片和 til 改成随机乱码名，并同步更新样式表引用，不影响使用</span>
+        </label>
+        <label style="flex-basis:100%;">
+          <input type="checkbox" id="encryptTilScramble" checked>
+          <span style="font-weight:600;"><i class="fa-solid fa-shuffle"></i> til 乱码切片</span>
+          <span style="font-weight:400;color:var(--text-light);">—— 加密时按形态打乱切片：iOS 包打乱标签编号（iOS 正常、转安卓乱），安卓包打乱块顺序（安卓正常、转 iOS 乱）；解密自动还原</span>
         </label>
       </div>
       <div class="upload-area" id="encryptDropZone">
@@ -3186,14 +3196,23 @@ window.__aacDecodeDefault = decode;
       }
       function markLzOut(f, src) { try { if (f && typeof f === 'object' && !f.__lzOut) f.__lzOut = src || '已处理'; } catch (e) {} }
 
+      const LAB_SOURCE_SECTION = {
+        '处理输出': 'sectionSkin', '批量处理': 'sectionSkin', '图片压缩': 'sectionSkin', '仅替换demo': 'sectionSkin',
+        '格式转换': 'sectionSkin', '皮肤替换': 'sectionSkin', '音效替换': 'sectionSkin', '批量音效替换': 'sectionSkin',
+        '文本编辑器': 'sectionEditor', '打标': 'sectionMark',
+        '加密': 'sectionEncrypt#encrypt', '恢复命名': 'sectionEncrypt#restore', '解密': 'sectionEncrypt#decrypt',
+        '融彩转换': 'sectionRongcai'
+      };
       function setSharedFiles(files, source) {
+        const labSec = LAB_SOURCE_SECTION[source || ''] || 'sectionSkin';
         sharedFiles = files.map(f => {
           const ff = ensureFileType(f);
           markLzOut(ff, source);
           return {
             name: f.name || '未命名',
             file: ff,
-            source: source || '未知'
+            source: source || '未知',
+            section: labSec
           };
         });
         refreshContinueButtons();
@@ -3279,15 +3298,15 @@ window.__aacDecodeDefault = decode;
       }
 
       function applySharedToEncrypt() {
-        if (sharedFiles.length === 0) { alert('暂存池为空，请先处理文件并点击“继续编辑”'); return; }
-        const files = sharedFiles.map(s => s.file);
+        const files = sharedFiles.filter(s => s.file && s.file.__lzOut).map(s => s.file);
+        if (files.length === 0) { alert('暂存池没有已处理的包，请先处理文件'); return; }
         addEncryptFiles(files);
         encryptLog('📥 已从共享池导入 ' + files.length + ' 个文件');
       }
 
       function applySharedToRongcai() {
-        if (sharedFiles.length === 0) { alert('暂存池为空，请先处理文件并点击“继续编辑”'); return; }
-        const files = sharedFiles.map(s => s.file);
+        const files = sharedFiles.filter(s => s.file && s.file.__lzOut).map(s => s.file);
+        if (files.length === 0) { alert('暂存池没有已处理的包，请先处理文件'); return; }
         if (typeof window.__rongcaiLoadFiles === 'function') {
           window.__rongcaiLoadFiles(files);
         } else {
@@ -3722,22 +3741,30 @@ window.__aacDecodeDefault = decode;
 
       /* 实验区：把当前文件池里的包直接分享给其他 App 打开 */
       let labPanelOpen = false;
+      function labPoolForSection(secId) {
+        try {
+          if (secId === 'sectionEncrypt') return (typeof encryptFileItems !== 'undefined' ? encryptFileItems.map(x => x.file) : []);
+          if (secId === 'sectionRongcai') { const lp = window.__labPools || {}; return (lp.rongcai || []); }
+          return getFilesToProcess() || [];
+        } catch (e) { return []; }
+      }
       function renderLabList() {
         try {
-          const seen = new Set();
-          const files = [];
-          const addLabFile = (f) => { if (!f || !f.name) return; const k = f.name + '|' + f.size; if (seen.has(k)) return; seen.add(k); files.push(f); };
-          (getFilesToProcess() || []).forEach(addLabFile);
-          try { (sharedFiles || []).forEach(x => addLabFile(x && (x.file || x))); } catch (e) {}
-          try { (selectedFiles || []).forEach(addLabFile); } catch (e) {}
-          try { const lp = window.__labPools || {}; (lp.encrypt || []).forEach(x => addLabFile(x && (x.file || x))); } catch (e) {}
-          try { const lp2 = window.__labPools || {}; (lp2.rongcai || []).forEach(addLabFile); } catch (e) {}
           const panels = Array.from(document.querySelectorAll('.labPanel'));
-          const lists = Array.from(document.querySelectorAll('.labList'));
           if (panels.length === 0) return;
-          if (!files || files.length === 0) { panels.forEach(p => p.style.display = 'none'); return; }
-          panels.forEach(p => p.style.display = 'block');
-          for (const list of lists) {
+          for (const panel of panels) {
+            const sec = panel.closest('.section');
+            const pool = labPoolForSection(sec ? sec.id : '');
+            const list = panel.querySelector('.labList');
+            if (!pool || pool.length === 0) { panel.style.display = 'none'; if (list) list.innerHTML = ''; continue; }
+            const seen = new Set();
+            const files = [];
+            const addLabFile = (f) => { if (!f || !f.name) return; const k = f.name + '|' + f.size; if (seen.has(k)) { if (f.__lzOut) { const i = files.findIndex(x => x && (x.name + '|' + x.size) === k); if (i >= 0 && !files[i].__lzOut) files[i] = f; } return; } seen.add(k); files.push(f); };
+            pool.forEach(addLabFile);
+            try { const labSecId = sec ? sec.id : ''; const labSecKey = labSecId === 'sectionEncrypt' ? ('sectionEncrypt#' + encryptCurrentMode) : labSecId; (sharedFiles || []).forEach(x => { if (x && ((x.section || 'sectionSkin') === labSecId || x.section === labSecKey)) addLabFile(x.file || x); }); } catch (e) {}
+            if (files.length === 0) { panel.style.display = 'none'; if (list) list.innerHTML = ''; continue; }
+            panel.style.display = 'block';
+            if (!list) continue;
             list.innerHTML = '';
             for (const f of files) {
             const row = document.createElement('div');
@@ -4943,7 +4970,14 @@ window.__aacDecodeDefault = decode;
             }
 
             if (doConvert) {
+              let lockCount = 0;
+              for (const p of Object.keys(zip.files)) {
+                const f = zip.files[p];
+                if (f.dir || !/\.til$/i.test(p)) continue;
+                if (tilIsScrambledText(seamDecodeText(await f.async('uint8array')))) lockCount++;
+              }
               const platform = detectSkinPlatform(zip);
+              if (lockCount) log(`🔒 [${idx+1}/${workingFiles.length}] ${lockCount} 个 til 保持乱序加密（${platform === 'android' ? '转 iOS 后切片乱码' : '转安卓后切片乱码'}）`);
               let convMode;
               if (platform === 'ios') { convMode = 'bdi2bds'; log('🔍 ' + file.name + '：识别为 iOS 包 → 转安卓'); }
               else if (platform === 'android') { convMode = 'bds2bdi'; log('🔍 ' + file.name + '：识别为安卓包 → 转 iOS'); }
@@ -4974,6 +5008,7 @@ window.__aacDecodeDefault = decode;
         }
 
         if (outputs.length === 0) { alert('所有文件处理失败'); return; }
+        setSharedFiles(outputs, '处理输出');
         if (outputs.length === 1) {
           saveAs(outputs[0], outputs[0].name);
         } else {
@@ -4986,6 +5021,136 @@ window.__aacDecodeDefault = decode;
         }
         clearEditorSessions();
         log(`✅ 全部处理完成，共 ${outputs.length} 个文件`);
+      }
+
+      /* til 乱序加密/还原：iOS 端按 [IMGx] 编号解析，段落乱序＋INFO 填充不影响显示；
+         安卓端按文件顺序解析会切片错乱，故转安卓/解密时自动按编号还原排序。 */
+      function tilParseAll(text) {
+        const lines = text.split(/\r?\n/);
+        const head = [];
+        const secs = [];
+        let cur = null;
+        for (const line of lines) {
+          const m = line.match(/^\s*\[IMG(\d+)\]\s*$/i);
+          if (m) { if (cur) secs.push(cur); cur = { num: parseInt(m[1], 10), lines: [line] }; continue; }
+          if (cur) cur.lines.push(line); else head.push(line);
+        }
+        if (cur) secs.push(cur);
+        return { head, secs };
+      }
+      function tilIsScrambledText(text) {
+        if (/\r?\n\s*INFO\s*=/i.test(text)) return true;
+        const { secs } = tilParseAll(text);
+        for (let i = 0; i < secs.length; i++) if (secs[i].num !== i + 1) return true;
+        return false;
+      }
+      function tilRestoreText(text) {
+        const nl = text.indexOf('\r\n') >= 0 ? '\r\n' : '\n';
+        const lines = text.split(/\r?\n/);
+        const head = [];
+        const blocks = [];
+        let cur = null;
+        for (const line of lines) {
+          const m = line.match(/^\s*\[IMG(\d+)\]\s*$/i);
+          if (m) { if (cur) blocks.push(cur); cur = { num: parseInt(m[1], 10), lines: [line] }; continue; }
+          if (cur) cur.lines.push(line); else head.push(line);
+        }
+        if (cur) blocks.push(cur);
+        let hasInfo = false, allDigits = true;
+        for (const b of blocks) for (const line of b.lines) {
+          if (/^\s*INFO\s*=/i.test(line)) { hasInfo = true; if (!/^[\d,\s]*$/.test(line.replace(/^\s*INFO\s*=/i, ''))) allDigits = false; }
+        }
+        if (blocks.length > 1 && hasInfo && allDigits) blocks.sort((a, b) => a.num - b.num);
+        const out = [];
+        let idx = 0, seenFirst = false;
+        for (const b of blocks) {
+          idx++;
+          let first = true, inInfo = false;
+          for (let line of b.lines) {
+            if (/^\s*INFO\s*=/i.test(line)) { inInfo = true; continue; }
+            if (inInfo) { if (line.trim() !== '') continue; inInfo = false; }
+            if (first) { first = false; seenFirst = true; out.push('[IMG' + idx + ']'); continue; }
+            if (!seenFirst) { const p = line.indexOf('['); if (p > 0) line = line.slice(p); }
+            out.push(line);
+          }
+        }
+        const head2 = head.map(line => { const p = line.indexOf('['); return p > 0 ? line.slice(p) : line; });
+        return head2.concat(out).join(nl);
+      }
+      function tilScrambleText(text) {
+        const { secs } = tilParseAll(text);
+        const nl = text.indexOf('\r\n') >= 0 ? '\r\n' : '\n';
+        const nums = secs.map((_, i) => i + 1);
+        for (let i = nums.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = nums[i]; nums[i] = nums[j]; nums[j] = t; }
+        if (!nums.length) return text;
+        const infoBase = ['<br />', '<b>Warning</b>:  Undefined variable $username in <b>/www/wwwroot/web/diqiu/fl/jiami/index.php</b> on line 456<br />', '<br />', '<b>Deprecated</b>:  htmlspecialchars(): Passing null to parameter #1 ($string) of type string is deprecated in <b>/www/wwwroot/web/diqiu/fl/jiami/index.php</b> on line 456<br />'].join(nl);
+        const scramble = s => { let r = ''; for (let i = 0; i < s.length; i++) { r += s[i]; if (s[i] !== ',' && Math.random() < 0.15) r += ','; } return r; };
+        const lines = text.split(/\r?\n/);
+        const out = [];
+        let seg = -1;
+        for (let i = 0; i < lines.length; i++) {
+          const isHeader = /^\s*\[IMG\d+\]\s*$/i.test(lines[i]);
+          if (isHeader) seg++;
+          out.push(isHeader ? lines[i].replace(/\[IMG\d+\]/i, '[IMG' + nums[seg] + ']') : lines[i]);
+          if (seg >= 0 && lines[i].trim() !== '' && (i + 1 >= lines.length || lines[i + 1].trim() === '' || /^\s*\[IMG\d+\]\s*$/i.test(lines[i + 1]))) out.push('INFO=' + scramble(infoBase));
+        }
+        return out.join(nl);
+      }
+      function tilScrambleOrderText(text) {
+        const { head, secs } = tilParseAll(text);
+        const nl = text.indexOf('\r\n') >= 0 ? '\r\n' : '\n';
+        if (secs.length < 2) return text;
+        const order = secs.map((_, i) => i);
+        for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
+        const digits = '1357924680';
+        const scramble = s => { let r = ''; for (let i = 0; i < s.length; i++) { r += s[i]; if (s[i] !== ',' && Math.random() < 0.3) r += ','; } return r; };
+        const out = head.slice();
+        for (const k of order) {
+          const lines = secs[k].lines;
+          let pushed = false;
+          for (let i = 0; i < lines.length; i++) {
+            out.push(lines[i]);
+            if (!pushed && /^\s*SOURCE_RECT\s*=/i.test(lines[i])) { out.push('INFO=' + scramble(digits)); pushed = true; }
+          }
+          if (!pushed) out.push('INFO=' + scramble(digits));
+        }
+        return out.join(nl);
+      }
+      function tilEncodeLike(raw, text) {
+        const body = new TextEncoder().encode(text);
+        if (raw && raw.length >= 2 && ((raw[0] === 0xFF && raw[1] === 0xFE) || (raw[0] === 0xFE && raw[1] === 0xFF))) {
+          const out = new Uint8Array(2 + body.length);
+          out[0] = raw[0]; out[1] = raw[1];
+          out.set(body, 2);
+          return out;
+        }
+        return body;
+      }
+      async function restoreTilsInZip(zip) {
+        let n = 0;
+        for (const p of Object.keys(zip.files)) {
+          const f = zip.files[p];
+          if (f.dir || !/\.til$/i.test(p)) continue;
+          const raw = await f.async('uint8array');
+          const text = seamDecodeText(raw);
+          if (!tilIsScrambledText(text)) continue;
+          zip.file(p, tilEncodeLike(raw, tilRestoreText(text)));
+          n++;
+        }
+        return n;
+      }
+      async function scrambleTilsInZip(zip) {
+        const isAndroidPkg = detectSkinPlatform(zip) === 'android';
+        let n = 0;
+        for (const p of Object.keys(zip.files)) {
+          const f = zip.files[p];
+          if (f.dir || !/\.til$/i.test(p)) continue;
+          const raw = await f.async('uint8array');
+          const t = seamDecodeText(raw);
+          zip.file(p, tilEncodeLike(raw, isAndroidPkg ? tilScrambleOrderText(t) : tilScrambleText(t)));
+          n++;
+        }
+        return n;
       }
 
       async function deleteHintPopFromZip(zip) {
@@ -8253,6 +8418,7 @@ window.__aacDecodeDefault = decode;
       let encryptFileItems = [];
       let encryptIdCounter = 0;
       let encryptCurrentMode = 'encrypt';
+      const encryptPools = { encrypt: [], decrypt: [], restore: [] };
 
       function encryptLog(msg) {
         encryptLogBox.className = 'log-box';
@@ -8528,17 +8694,17 @@ window.__aacDecodeDefault = decode;
       }
 
       function processEncryptWithChoice(data, fileName) {
-        const encryptType = document.querySelector('input[name="encryptType"]:checked').value;
         const fileType = getFileEncryptType(fileName);
-        if (encryptType === 'bdiBdsSplit' && fileType === 'bds') {
-          const result = bdsEncrypt(data);
-          if (result) return { data: result.data, localCount: 0, centralCount: result.count, method: 'bds' };
-          const fallback = pseudoEncrypt(data, fileName);
-          return { data: fallback.data, localCount: fallback.lhCount, centralCount: fallback.cdCount, method: 'pseudo' };
-        } else {
+        const encTypeEl = document.querySelector('input[name="encryptType"]:checked');
+        const encType = encTypeEl ? encTypeEl.value : 'bdiBdsSplit';
+        if (encType === 'bdiOnly' || fileType !== 'bds') {
           const result = pseudoEncrypt(data, fileName);
           return { data: result.data, localCount: result.lhCount, centralCount: result.cdCount, method: 'pseudo' };
         }
+        const result = bdsEncrypt(data);
+        if (result) return { data: result.data, localCount: 0, centralCount: result.count, method: 'bds' };
+        const fallback = pseudoEncrypt(data, fileName);
+        return { data: fallback.data, localCount: fallback.lhCount, centralCount: fallback.cdCount, method: 'pseudo' };
       }
       function processDecryptByFileType(data, fileName) {
         const fileType = getFileEncryptType(fileName);
@@ -8609,51 +8775,182 @@ window.__aacDecodeDefault = decode;
           return /(^|\/)res\/[^/]+\.(png|til)$/i.test(p);
         });
         if (paths.length === 0) return new Map();
-        // 先读样式表，只改它实际引用到的图片名
         const cssPaths = Object.keys(zip.files).filter(p => !zip.files[p].dir && /(^|\/)res\/default\.css$/i.test(p));
         if (cssPaths.length === 0) return new Map();
-        const refNames = new Set();
-        const cssDecs = [];
-        for (const cp of cssPaths) {
-          const dec = decodeTextSmart(await zip.files[cp].async('uint8array'));
-          cssDecs.push(dec);
-          for (const m of dec.text.matchAll(/(?:NM_IMG|HL_IMG)=([A-Za-z0-9_]+)/g)) refNames.add(m[1]);
-        }
-        // 按基础名分组：同名 png / til 共用一个乱码名，保持配对关系
-        const baseMap = new Map();
-        for (const p of paths) {
-          const fname = p.split('/').pop();
-          const base = fname.replace(/\.(png|til)$/i, '');
-          if (base.toLowerCase() === 'demo') continue;
-          if (!refNames.has(base) || baseMap.has(base)) continue;
-          baseMap.set(base, randomHexName(32));
-        }
-        if (baseMap.size === 0) return 0;
-        for (const p of paths) {
-          const segs = p.split('/');
-          const fname = segs.pop();
-          const base = fname.replace(/\.(png|til)$/i, '');
-          const hex = baseMap.get(base);
-          if (!hex) continue;
-          const ext = fname.slice(fname.lastIndexOf('.'));
-          const newPath = segs.concat(hex + ext).join('/');
-          const data = await zip.files[p].async('uint8array');
-          zip.file(newPath, data);
-          zip.remove(p);
-        }
-        // 同步更新样式表中的图片名引用（按各自原编码写回）
-        const names = Array.from(baseMap.keys()).sort((a, b) => b.length - a.length);
-        const re = new RegExp('(NM_IMG|HL_IMG)=(' + names.map(escapeRegExp).join('|') + ')(?=[,\\r\\n])', 'g');
-        for (let i = 0; i < cssPaths.length; i++) {
-          const newCss = cssDecs[i].text.replace(re, (m, p1, n) => p1 + '=' + baseMap.get(n));
-          zip.file(cssPaths[i], encodeTextSmart(cssDecs[i].enc, newCss));
-        }
-        // 把 hex→原名 对照表打乱后内嵌进 res，恢复命名时无需另存文件
+        // æç®å½ç¬ç«å¤çï¼æ¯ä¸ª res ç®å½åªè¯»èªå·±çæ ·å¼è¡¨ãåªæ å°æ¬ç®å½å­å¨çæä»¶ãåªæ¹æ¬ç®å½çå¼ç¨ï¼é¿å dark/light ååäºç¸è¦ç
+        const mergedMap = new Map();
         const hexToOrig = {};
-        for (const [orig, hex] of baseMap.entries()) hexToOrig[hex] = orig;
+        for (const cp of cssPaths) {
+          const rd = cp.slice(0, cp.lastIndexOf('/') + 1);
+          const dec = decodeTextSmart(await zip.files[cp].async('uint8array'));
+          const refNames = new Set();
+          for (const m of dec.text.matchAll(/(?:NM_IMG|HL_IMG)=([A-Za-z0-9_]+)/g)) refNames.add(m[1]);
+          const dirPaths = paths.filter(p => p.startsWith(rd));
+          const baseMap = new Map();
+          for (const p of dirPaths) {
+            const fname = p.split('/').pop();
+            const base = fname.replace(/\.(png|til)$/i, '');
+            if (base.toLowerCase() === 'demo') continue;
+            if (!refNames.has(base) || baseMap.has(base)) continue;
+            baseMap.set(base, randomHexName(32));
+          }
+          if (baseMap.size === 0) continue;
+          for (const p of dirPaths) {
+            const segs = p.split('/');
+            const fname = segs.pop();
+            const base = fname.replace(/\.(png|til)$/i, '');
+            const hex = baseMap.get(base);
+            if (!hex) continue;
+            const ext = fname.slice(fname.lastIndexOf('.'));
+            const newPath = segs.concat(hex + ext).join('/');
+            const data = await zip.files[p].async('uint8array');
+            zip.file(newPath, data);
+            zip.remove(p);
+          }
+          const names = Array.from(baseMap.keys()).sort((a, b) => b.length - a.length);
+          const re = new RegExp('(NM_IMG|HL_IMG)=(' + names.map(escapeRegExp).join('|') + ')(?=[,\\r\\n])', 'g');
+          const newCss = dec.text.replace(re, (m, p1, n) => p1 + '=' + baseMap.get(n));
+          zip.file(cp, encodeTextSmart(dec.enc, newCss));
+          for (const [orig, hex] of baseMap.entries()) { hexToOrig[hex] = orig; mergedMap.set(orig, hex); }
+        }
+        if (mergedMap.size === 0) return mergedMap;
+        // å¯¹ç§è¡¨åå¹¶ååµè¿ç¬¬ä¸ä¸ª res ç®å½ï¼æ¢å¤å½åæ¶æ éå¦å­æä»¶
         const cssDir = cssPaths[0].split('/').slice(0, -1).join('/');
-        zip.file((cssDir ? cssDir + '/' : '') + '.nmx', buildEmbeddedMap(hexToOrig));
-        return baseMap;
+        zip.file((cssDir ? cssDir + '/' : '') + '.nmx', buildEmbeddedMap(hexToOrig, zip.__cutRecords));
+        return mergedMap;
+      }
+            function dataURLToBytes(u) {
+        const b = atob(u.split(',')[1]);
+        const a = new Uint8Array(b.length);
+        for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+        return a;
+      }
+      // 安卓形态真切片：把整图按 til 切块重新排布成多个小图，生成新 til 并同步样式映射
+      async function cutAndroidImagesInZip(zip) {
+        if (!detectSkinPlatform(zip)) return 0;
+        const resDirs = new Set();
+        for (const p of Object.keys(zip.files)) {
+          if (zip.files[p].dir) continue;
+          const m = p.match(/^(.*\/res)\/[^/]+\.(png|til)$/i);
+          if (m) resDirs.add(m[1] + '/');
+        }
+        if (!resDirs.size) return 0;
+        const refMapByDir = new Map();
+        let pieceCount = 0;
+        for (const rd of resDirs) {
+          const dirRefMap = new Map();
+          refMapByDir.set(rd, dirRefMap);
+          const tils = Object.keys(zip.files).filter(p => !zip.files[p].dir && p.startsWith(rd) && /\.til$/i.test(p));
+          for (const tp of tils) {
+            const base = tp.split('/').pop().replace(/\.til$/i, '');
+            if (base.toLowerCase() === 'demo') continue;
+            const pp = rd + base + '.png';
+            if (!zip.files[pp] || zip.files[pp].dir) continue;
+            const tilText = seamDecodeText(await zip.files[tp].async('uint8array'));
+            const { head, secs } = tilParseAll(tilText);
+            if (secs.length < 2) continue;
+            const tiles = [];
+            let ok = true;
+            const rectStrs = secs.map(s2 => { const l2 = s2.lines.find(l => /^\s*SOURCE_RECT\s*=/i.test(l)); return l2 ? l2.split('=')[1].trim() : ''; });
+            for (const sec of secs) {
+              const rl = sec.lines.find(l => /^\s*SOURCE_RECT\s*=/i.test(l));
+              if (!rl) { ok = false; break; }
+              let rv = rl.split('=')[1].trim();
+              const __rs = rv;
+              let nums = rv.split(',').map(n => parseInt(n.trim(), 10));
+              if (nums.length === 3 && nums.every(n => isFinite(n))) {
+                const full = rectStrs.find(r2 => r2.length > rv.length && r2.startsWith(rv));
+                if (full) { rv = full; nums = rv.split(',').map(n => parseInt(n.trim(), 10)); }
+              }
+              if (nums.length < 4 || nums.some(n => !isFinite(n))) { ok = false; break; }
+              tiles.push({ label: sec.num, x: nums[0], y: nums[1], w: nums[2], h: nums[3], lines: sec.lines, rs: __rs, idx: tiles.length });
+            }
+            if (!ok || !tiles.length) continue;
+            const pngBytes = await zip.files[pp].async('uint8array');
+            const tilRaw = await zip.files[tp].async('uint8array');
+            let bitmap = null;
+            try { bitmap = await createImageBitmap(new Blob([pngBytes], { type: 'image/png' })); } catch (e) { continue; }
+            // 作者同款：一个 til 的全部切片打包进同一张 png，行宽沿用原图宽度
+            const MAXW = Math.max(bitmap.width || 1, 1);
+            tiles.sort((a, b) => (a.y - b.y) || (a.x - b.x));
+            // 作者同款切成多篇：超过 8 片的整图拆成多张 png（大致均分、每片不超过 8 片、片宽约 810），样式映射跟随拆分
+            const SPLIT_MAX = 8;
+            const chunks = [];
+            if (tiles.length > SPLIT_MAX) {
+              const n = Math.ceil(tiles.length / SPLIT_MAX);
+              const size = Math.ceil(tiles.length / n);
+              for (let i = 0; i < tiles.length; i += size) chunks.push(tiles.slice(i, i + size));
+            } else chunks.push(tiles);
+            const pieces = [];
+            for (const chunk of chunks) {
+              const packW = chunks.length > 1 ? Math.min(MAXW, 810) : MAXW;
+              const pc = { usedW: 0, usedH: 0, shelfH: 0, w: 0, h: 0, tiles: [] };
+              for (const t of chunk) {
+                if (pc.usedW + t.w > packW) { pc.usedH += pc.shelfH; pc.usedW = 0; pc.shelfH = 0; }
+                pc.tiles.push({ t, place: { x: pc.usedW, y: pc.usedH } });
+                pc.usedW += t.w; pc.shelfH = Math.max(pc.shelfH, t.h);
+                pc.w = Math.max(pc.w, pc.usedW); pc.h = Math.max(pc.h, pc.usedH + pc.shelfH);
+              }
+              pieces.push(pc);
+            }
+            const __nl = tilText.indexOf('\r\n') >= 0 ? '\r\n' : '\n';
+            const __tailM = tilText.match(/(?:\r\n|\n)+$/);
+            const __tail = __tailM ? __tailM[0].replace(/\r\n/g, '\n').split('\n').length - 1 : 0;
+            const __sheet = { rd, orig: base, head: head.join('\n'), nl: __nl, tail: __tail, w: bitmap.width || 1, h: bitmap.height || 1, tiles: [] };
+            const uaLine = (head.find(l => /^\s*USE_ALPHA\s*=/i.test(l)) || 'USE_ALPHA=1').trim();
+            for (const pc of pieces) {
+              const cv = document.createElement('canvas');
+              cv.width = Math.max(1, pc.w); cv.height = Math.max(1, pc.h);
+              const cx = cv.getContext('2d');
+              for (const o of pc.tiles) cx.drawImage(bitmap, o.t.x, o.t.y, o.t.w, o.t.h, o.place.x, o.place.y, o.t.w, o.t.h);
+              let pngOut;
+              try { pngOut = dataURLToBytes(cv.toDataURL('image/png')); } catch (e) { continue; }
+              let newName = '';
+              try { if (crypto && crypto.subtle) newName = [...new Uint8Array(await crypto.subtle.digest('SHA-1', pngOut))].map(b => b.toString(16).padStart(2, '0')).join(''); } catch (e) {}
+              if (!newName) newName = randomHexName(40);
+              const ordered = pc.tiles.slice().sort((a, b) => (a.place.y - b.place.y) || (a.place.x - b.place.x));
+              const lines = ['[GLOBAL]', uaLine, 'TILE_NUM=' + ordered.length, ''];
+              ordered.forEach((o, i) => {
+                const bl = [];
+                for (const line of o.t.lines) {
+                  if (/^\s*\[IMG\d+\]\s*$/i.test(line)) continue;
+                  if (/^\s*SOURCE_RECT\s*=/i.test(line)) { bl.push('SOURCE_RECT=' + o.place.x + ',' + o.place.y + ',' + o.t.w + ',' + o.t.h); continue; }
+                  bl.push(line);
+                }
+                while (bl.length && !bl[bl.length - 1].trim()) bl.pop();
+                lines.push('[IMG' + (i + 1) + ']');
+                for (const line of bl) lines.push(line);
+                lines.push('');
+                dirRefMap.set(base + ',' + o.t.label, newName + ',' + (i + 1));
+                __sheet.tiles.push({ p: newName, l: i + 1, o: o.t.label, r: [o.t.x, o.t.y, o.t.w, o.t.h], rs: o.t.rs, i: o.t.idx });
+              });
+              zip.file(rd + newName + '.til', tilEncodeLike(tilRaw, lines.join('\r\n')));
+              zip.file(rd + newName + '.png', pngOut);
+              pieceCount++;
+            }
+            zip.__cutRecords = zip.__cutRecords || [];
+            zip.__cutRecords.push(__sheet);
+            try { if (bitmap.close) bitmap.close(); } catch (e) {}
+            zip.remove(tp); zip.remove(pp);
+          }
+        }
+        let refTotal = 0;
+        for (const dm of refMapByDir.values()) refTotal += dm.size;
+        if (!refTotal) return pieceCount;
+        const cssPaths = Object.keys(zip.files).filter(p => !zip.files[p].dir && /(^|\/)res\/default\.css$/i.test(p));
+        for (const cp of cssPaths) {
+          const rd = cp.slice(0, cp.lastIndexOf('/') + 1);
+          const dirRefMap = refMapByDir.get(rd);
+          if (!dirRefMap || !dirRefMap.size) continue;
+          const dec = decodeTextSmart(await zip.files[cp].async('uint8array'));
+          let txt = dec.text;
+          for (const [oldRef, newRef] of dirRefMap) {
+            const re = new RegExp('(NM_IMG|HL_IMG)=' + escapeRegExp(oldRef) + '(?=[,\r\n]|$)', 'g');
+            txt = txt.replace(re, (m, p1) => p1 + '=' + newRef);
+          }
+          zip.file(cp, encodeTextSmart(dec.enc, txt));
+        }
+        return pieceCount;
       }
       async function processFileEncrypt(file) {
         let arrayBuffer = await file.arrayBuffer();
@@ -8666,6 +8963,14 @@ window.__aacDecodeDefault = decode;
             changed = true;
             encryptLog('🗑️ 已删除 GSCopyright.json: ' + file.name);
           }
+          const cutChk = document.getElementById('encryptTilScramble');
+          if (cutChk && cutChk.checked) {
+            const cutCount = await cutAndroidImagesInZip(zip);
+            if (cutCount) {
+              changed = true;
+              encryptLog('✂️ 已把图片重新切片为 ' + cutCount + ' 个切片图: ' + file.name);
+            }
+          }
           if (encryptRename && encryptRename.checked) {
             renameMap = await renameSkinFilesInZip(zip);
             if (renameMap && renameMap.size > 0) {
@@ -8674,10 +8979,21 @@ window.__aacDecodeDefault = decode;
               encryptLog('📄 对照表已内嵌包内，恢复命名时无需另存文件');
             }
           }
+          if (zip.__cutRecords && zip.__cutRecords.length && !Object.keys(zip.files).some(p => /(^|\/)\.nmx$/i.test(p))) {
+            zip.file('.nmx', buildEmbeddedMap({}, zip.__cutRecords));
+            changed = true;
+            encryptLog('🧩 切片对照已内嵌包内（.nmx）: ' + file.name);
+          }
+          const encTilChk = document.getElementById('encryptTilScramble');
+          if (encTilChk && encTilChk.checked) {
+            const scCount = await scrambleTilsInZip(zip);
+            if (scCount) encryptLog('🔀 已对 ' + scCount + ' 个 til 乱码切片（按形态打乱，解密可还原）: ' + file.name);
+            changed = true;
+          }
           if (changed) {
             arrayBuffer = await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE', compressionOptions: { level: 1 } });
           }
-        } catch (e) {}
+        } catch (e) { encryptLog('⚠️ ZIP 预处理失败，仅做伪加密: ' + (e && e.message ? e.message : e)); }
         const data = new Uint8Array(arrayBuffer);
         const result = processEncryptWithChoice(data, file.name);
         return {
@@ -8698,6 +9014,15 @@ window.__aacDecodeDefault = decode;
         const sanitized = await sanitizeSkinBuffer(outData, encryptLog);
         outData = sanitized.data;
         if (sanitized.cleaned) showToast('🗑️ 已从包内删除 GSCopyright.json 等文件');
+        try {
+          const zb = await JSZip.loadAsync(outData);
+          const decTilChk = document.getElementById('encryptTilScramble');
+          const rtCount = (decTilChk && decTilChk.checked) ? await restoreTilsInZip(zb) : 0;
+          if (rtCount) {
+            outData = await zb.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 1 } });
+            encryptLog('🔀 已还原 ' + rtCount + ' 个 til 切片排序');
+          }
+        } catch (e) {}
         return {
           processedBlob: new Blob([outData], { type: 'application/octet-stream' }),
           processedName: applyTimeStampToName(file.name),
@@ -8709,8 +9034,8 @@ window.__aacDecodeDefault = decode;
 
       // ===== 恢复命名：对照表已内嵌在皮肤包内（打乱存储），直接还原 =====
       const EMBED_MAP_KEY = 'BaiduIme::SkinNameMap::v1';
-      function buildEmbeddedMap(hexToOrig) {
-        const payload = JSON.stringify({ app: 'baidu-skin-rename', names: hexToOrig });
+      function buildEmbeddedMap(hexToOrig, cuts) {
+        const payload = JSON.stringify({ app: 'baidu-skin-rename', names: hexToOrig, cuts: cuts && cuts.length ? cuts : undefined });
         const bytes = new TextEncoder().encode(payload);
         const xored = new Uint8Array(bytes.length);
         for (let i = 0; i < bytes.length; i++) xored[i] = bytes[i] ^ (EMBED_MAP_KEY.charCodeAt(i % EMBED_MAP_KEY.length) & 0xFF);
@@ -8726,7 +9051,7 @@ window.__aacDecodeDefault = decode;
         if (!obj || obj.app !== 'baidu-skin-rename' || !obj.names || typeof obj.names !== 'object') {
           throw new Error('包内对照表无效');
         }
-        return obj.names;
+        return obj;
       }
       function parseRenameMapBlob(text) {
         const obj = JSON.parse(text);
@@ -8768,6 +9093,297 @@ window.__aacDecodeDefault = decode;
         }
         return restored;
       }
+      const PNG_CRC_TABLE = (function () { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; } return t; })();
+      function pngCrc32(bytes) { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = PNG_CRC_TABLE[(c ^ bytes[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+      function pngAdler32(bytes) { let a = 1, b = 0; for (let i = 0; i < bytes.length; i++) { a = (a + bytes[i]) % 65521; b = (b + a) % 65521; } return ((b << 16) | a) >>> 0; }
+      function pngChunk(type, data) {
+        const full = new Uint8Array(4 + data.length);
+        for (let i = 0; i < 4; i++) full[i] = type.charCodeAt(i);
+        full.set(data, 4);
+        const crc = pngCrc32(full);
+        const out = new Uint8Array(12 + data.length);
+        const dv = new DataView(out.buffer);
+        dv.setUint32(0, data.length);
+        out.set(full, 4);
+        dv.setUint32(8 + data.length, crc);
+        return out;
+      }
+      function pngIhdr(w, h, colorType) {
+        const d = new Uint8Array(13);
+        const dv = new DataView(d.buffer);
+        dv.setUint32(0, w); dv.setUint32(4, h);
+        d[8] = 8; d[9] = colorType;
+        return pngChunk('IHDR', d);
+      }
+      function pngPaeth(a, b, c) { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); return (pa <= pb && pa <= pc) ? a : (pb <= pc ? b : c); }
+      function pngFilterRows(px, w, h, bpp) {
+        const stride = w * bpp;
+        const out = new Uint8Array(h * (1 + stride));
+        const prev = new Uint8Array(stride);
+        for (let y = 0; y < h; y++) {
+          const cur = px.subarray(y * stride, (y + 1) * stride);
+          const ro = y * (1 + stride);
+          const cands = [new Uint8Array(stride), new Uint8Array(stride), new Uint8Array(stride), new Uint8Array(stride), new Uint8Array(stride)];
+          for (let i = 0; i < stride; i++) {
+            const x = cur[i], l = i >= bpp ? cur[i - bpp] : 0, u = prev[i], ul = i >= bpp ? prev[i - bpp] : 0;
+            cands[0][i] = x;
+            cands[1][i] = (x - l) & 255;
+            cands[2][i] = (x - u) & 255;
+            cands[3][i] = (x - ((l + u) >> 1)) & 255;
+            cands[4][i] = (x - pngPaeth(l, u, ul)) & 255;
+          }
+          let best = 0, bestScore = Infinity;
+          for (let t = 0; t < 5; t++) {
+            let s = 0;
+            for (let i = 0; i < stride; i++) { const v = cands[t][i]; s += v < 128 ? v : 256 - v; }
+            if (s < bestScore) { bestScore = s; best = t; }
+          }
+          out[ro] = best;
+          out.set(cands[best], ro + 1);
+          prev.set(cur);
+        }
+        return out;
+      }
+      function pngStoredZlib(raw) {
+        const blocks = [];
+        for (let off = 0; off < raw.length; off += 65535) {
+          const len = Math.min(65535, raw.length - off);
+          const blk = new Uint8Array(5 + len);
+          blk[0] = (off + len >= raw.length) ? 1 : 0;
+          blk[1] = len & 255; blk[2] = (len >>> 8) & 255;
+          blk[3] = (~len) & 255; blk[4] = ((~len) >>> 8) & 255;
+          blk.set(raw.subarray(off, off + len), 5);
+          blocks.push(blk);
+        }
+        const out = new Uint8Array(2 + blocks.reduce((s, b) => s + b.length, 0) + 4);
+        out[0] = 0x78; out[1] = 0x01;
+        let p = 2;
+        for (const b of blocks) { out.set(b, p); p += b.length; }
+        const ad = pngAdler32(raw);
+        out[p] = (ad >>> 24) & 255; out[p + 1] = (ad >>> 16) & 255; out[p + 2] = (ad >>> 8) & 255; out[p + 3] = ad & 255;
+        return out;
+      }
+      async function pngZlibDeflate(raw) {
+        if (typeof CompressionStream !== 'undefined' && typeof Blob !== 'undefined' && typeof Response !== 'undefined') {
+          try {
+            const st = new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'));
+            const buf = await new Response(st).arrayBuffer();
+            if (buf && buf.byteLength > 0) return new Uint8Array(buf);
+          } catch (e) {}
+        }
+        if (typeof JSZip !== 'undefined') {
+          try {
+            const z = new JSZip();
+            z.file('d.bin', raw, { compression: 'DEFLATE', compressionOptions: { level: 9 } });
+            const buf = await z.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 9 } });
+            const fnLen = buf[26] | (buf[27] << 8), exLen = buf[28] | (buf[29] << 8);
+            const csize = buf[18] | (buf[19] << 8) | (buf[20] << 16) | (buf[21] << 24);
+            const off = 30 + fnLen + exLen;
+            if (csize > 0 && off + csize <= buf.length) {
+              const out = new Uint8Array(csize + 6);
+              out[0] = 0x78; out[1] = 0x9C;
+              out.set(buf.subarray(off, off + csize), 2);
+              const ad = pngAdler32(raw);
+              out[out.length - 4] = (ad >>> 24) & 255; out[out.length - 3] = (ad >>> 16) & 255;
+              out[out.length - 2] = (ad >>> 8) & 255; out[out.length - 1] = ad & 255;
+              return out;
+            }
+          } catch (e) {}
+        }
+        return null;
+      }
+      async function pngEncodeSmart(imgData) {
+        const w = imgData.width, h = imgData.height, px = imgData.data;
+        if (!w || !h || px.length < w * h * 4) return null;
+        const colorMap = new Map();
+        let overflow = false;
+        for (let i = 0; i < px.length && !overflow; i += 4) {
+          const k = ((px[i] << 24) | (px[i + 1] << 16) | (px[i + 2] << 8) | px[i + 3]) >>> 0;
+          if (!colorMap.has(k)) { colorMap.set(k, colorMap.size); if (colorMap.size > 256) overflow = true; }
+        }
+        let raw, colorType, plte = null, trns = null;
+        if (!overflow) {
+          const pal = new Uint8Array(colorMap.size * 3);
+          const alphas = new Uint8Array(colorMap.size);
+          let hasAlpha = false;
+          for (const [k, idx] of colorMap) {
+            pal[idx * 3] = (k >>> 24) & 255; pal[idx * 3 + 1] = (k >>> 16) & 255; pal[idx * 3 + 2] = (k >>> 8) & 255;
+            alphas[idx] = k & 255;
+            if ((k & 255) !== 255) hasAlpha = true;
+          }
+          if (hasAlpha) trns = alphas;
+          plte = pal;
+          raw = new Uint8Array(h * (1 + w));
+          for (let y = 0; y < h; y++) {
+            const ro = y * (1 + w);
+            raw[ro] = 0;
+            for (let x = 0; x < w; x++) {
+              const pi = (y * w + x) * 4;
+              raw[ro + 1 + x] = colorMap.get(((px[pi] << 24) | (px[pi + 1] << 16) | (px[pi + 2] << 8) | px[pi + 3]) >>> 0);
+            }
+          }
+          colorType = 3;
+        } else {
+          raw = pngFilterRows(px, w, h, 4);
+          colorType = 6;
+        }
+        let idat = await pngZlibDeflate(raw);
+        if (!idat) idat = pngStoredZlib(raw);
+        const parts = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), pngIhdr(w, h, colorType)];
+        if (colorType === 3) {
+          parts.push(pngChunk('PLTE', plte));
+          if (trns) parts.push(pngChunk('tRNS', trns));
+        }
+        parts.push(pngChunk('IDAT', idat));
+        parts.push(pngChunk('IEND', new Uint8Array(0)));
+        let total = 0;
+        for (const p of parts) total += p.length;
+        const out = new Uint8Array(total);
+        let po = 0;
+        for (const p of parts) { out.set(p, po); po += p.length; }
+        return out;
+      }
+      // 🧩 按切片记录把切片图拼回原整图（像素拼合 + til 重建 + css 引用还原 + 切片清理）
+      async function restoreCutInZip(zip, cuts) {
+        if (!cuts || !cuts.length) return 0;
+        let restoredSheets = 0;
+        const successPieces = new Set();
+        const failedPieces = new Set();
+        const cssEdits = new Map();
+        for (const c of cuts) {
+          if (!c || !c.tiles || !c.tiles.length || !c.orig) continue;
+          const rd = c.rd || '';
+          let ok = true;
+          for (const t of c.tiles) {
+            const ptil = rd + t.p + '.til', ppng = rd + t.p + '.png';
+            if (!zip.files[ptil] || zip.files[ptil].dir || !zip.files[ppng] || zip.files[ppng].dir) { ok = false; break; }
+          }
+          if (!ok) continue;
+          const pieceCache = new Map();
+          for (const t of c.tiles) {
+            if (pieceCache.has(t.p)) continue;
+            let raw = null, text = '', bitmap = null;
+            try {
+              raw = await zip.files[rd + t.p + '.til'].async('uint8array');
+              text = seamDecodeText(raw);
+              bitmap = await createImageBitmap(new Blob([await zip.files[rd + t.p + '.png'].async('uint8array')], { type: 'image/png' }));
+            } catch (e) {}
+            if (!bitmap) { ok = false; break; }
+            const secList = tilParseAll(text).secs;
+            const sequential = secList.every((s2, i2) => s2.num === i2 + 1);
+            let textInfo = false;
+            for (const s2 of secList) for (const line of s2.lines) if (/^\s*INFO\s*=/i.test(line) && !/^[\d,\s]*$/.test(line.replace(/^\s*INFO\s*=/i, ''))) textInfo = true;
+            const byNum = new Map();
+            for (const s2 of secList) if (!byNum.has(s2.num)) byNum.set(s2.num, s2);
+            const useOrder = !sequential && textInfo;
+            pieceCache.set(t.p, { raw, byNum, secList, useOrder, bitmap });
+          }
+          if (!ok) {
+            for (const v of pieceCache.values()) { try { if (v.bitmap.close) v.bitmap.close(); } catch (e) {} }
+            for (const t of c.tiles) failedPieces.add(rd + t.p + '.til');
+            continue;
+          }
+          const cv = document.createElement('canvas');
+          cv.width = Math.max(1, c.w || 1); cv.height = Math.max(1, c.h || 1);
+          const cx = cv.getContext('2d');
+          const sheetData = cx.createImageData(cv.width, cv.height);
+          const sheetMask = new Uint8Array(cv.width * cv.height);
+          const rebuilt = [];
+          for (const t of c.tiles) {
+            const pc = pieceCache.get(t.p);
+            const sec = pc.useOrder ? pc.secList[t.l - 1] : pc.byNum.get(t.l);
+            if (!sec) { ok = false; break; }
+            const rl = sec.lines.find(l => /^\s*SOURCE_RECT\s*=/i.test(l));
+            if (!rl) { ok = false; break; }
+            const nums = rl.split('=')[1].trim().split(',').map(n => parseInt(n.trim(), 10));
+            if (nums.length < 4 || nums.some(n => !isFinite(n))) { ok = false; break; }
+            if (!pc.imgData) {
+              const tcv = document.createElement('canvas');
+              tcv.width = pc.bitmap.width; tcv.height = pc.bitmap.height;
+              const tcx = tcv.getContext('2d');
+              tcx.drawImage(pc.bitmap, 0, 0);
+              pc.imgData = tcx.getImageData(0, 0, tcv.width, tcv.height);
+            }
+            {
+              const pw = pc.imgData.width, ph = pc.imgData.height, pd = pc.imgData.data, sd = sheetData.data;
+              for (let yy = 0; yy < t.r[3]; yy++) {
+                const sy = nums[1] + yy, dy = t.r[1] + yy;
+                if (sy < 0 || sy >= ph || dy < 0 || dy >= cv.height) continue;
+                for (let xx = 0; xx < t.r[2]; xx++) {
+                  const sx = nums[0] + xx, dx = t.r[0] + xx;
+                  if (sx < 0 || sx >= pw || dx < 0 || dx >= cv.width) continue;
+                  const di = dy * cv.width + dx;
+                  if (sheetMask[di]) continue;
+                  sheetMask[di] = 1;
+                  const si = (sy * pw + sx) * 4, q = di * 4;
+                  sd[q] = pd[si]; sd[q + 1] = pd[si + 1]; sd[q + 2] = pd[si + 2]; sd[q + 3] = pd[si + 3];
+                }
+              }
+            }
+            const bl = [];
+            for (const line of sec.lines) {
+              if (/^\s*\[IMG\d+\]\s*$/i.test(line)) continue;
+              if (/^\s*SOURCE_RECT\s*=/i.test(line)) { bl.push('SOURCE_RECT=' + (t.rs || t.r.join(','))); continue; }
+              bl.push(line);
+            }
+            while (bl.length && !bl[bl.length - 1].trim()) bl.pop();
+            rebuilt.push({ i: t.i, o: t.o, bl });
+          }
+          if (ok) {
+            const nl = c.nl || '\r\n';
+            const out = (c.head ? c.head.split('\n') : ['[GLOBAL]']).slice();
+            rebuilt.sort((a, b) => (a.i - b.i));
+            for (const r2 of rebuilt) { out.push('[IMG' + r2.o + ']'); for (const line of r2.bl) out.push(line); out.push(''); }
+            while (out.length && out[out.length - 1] === '') out.pop();
+            for (let z = 0; z < (c.tail || 0); z++) out.push('');
+            try {
+              cx.putImageData(sheetData, 0, 0);
+              let pngBytes = null;
+              try {
+                const smart = await pngEncodeSmart(sheetData);
+                const fallback = dataURLToBytes(cv.toDataURL('image/png'));
+                pngBytes = (smart && smart.length < fallback.length) ? smart : fallback;
+              } catch (e) { pngBytes = dataURLToBytes(cv.toDataURL('image/png')); }
+              const firstRaw = pieceCache.get(c.tiles[0].p).raw;
+              zip.file(rd + c.orig + '.til', tilEncodeLike(firstRaw, out.join(nl)));
+              zip.file(rd + c.orig + '.png', pngBytes);
+              restoredSheets++;
+              for (const t of c.tiles) {
+                successPieces.add(rd + t.p + '.til'); successPieces.add(rd + t.p + '.png');
+                const cp = rd + 'default.css';
+                if (zip.files[cp] && !zip.files[cp].dir) {
+                  if (!cssEdits.has(cp)) cssEdits.set(cp, []);
+                  cssEdits.get(cp).push({ old: t.p + ',' + t.l, nw: c.orig + ',' + t.o });
+                }
+              }
+            } catch (e) { ok = false; }
+          }
+          for (const v of pieceCache.values()) { try { if (v.bitmap.close) v.bitmap.close(); } catch (e) {} }
+          if (!ok) for (const t of c.tiles) failedPieces.add(rd + t.p + '.til');
+        }
+        for (const cp of cssEdits.keys()) {
+          const edits = cssEdits.get(cp);
+          const dec = decodeTextSmart(await zip.files[cp].async('uint8array'));
+          let txt = dec.text;
+          const groups = new Map();
+          for (const e of edits) {
+            if (!groups.has(e.old)) groups.set(e.old, []);
+            const arr = groups.get(e.old);
+            if (!arr.includes(e.nw)) arr.push(e.nw);
+          }
+          for (const [oldRef, news] of groups) {
+            const re = new RegExp('(NM_IMG|HL_IMG)=' + escapeRegExp(oldRef) + '(?=[,\\r\\n]|$)', 'g');
+            if (news.length === 1) { txt = txt.replace(re, (m, p1) => p1 + '=' + news[0]); }
+            else { let k = 0; txt = txt.replace(re, (m, p1) => p1 + '=' + news[(k++) % news.length]); }
+          }
+          zip.file(cp, encodeTextSmart(dec.enc, txt));
+        }
+        for (const p of successPieces) {
+          if (failedPieces.has(p)) continue;
+          if (zip.files[p] && !zip.files[p].dir) zip.remove(p);
+        }
+        return restoredSheets;
+      }
       async function processFileRestore(item, allItems) {
         let arrayBuffer = await item.file.arrayBuffer();
         // 先解密标志位，再还原文件名
@@ -8781,8 +9397,11 @@ window.__aacDecodeDefault = decode;
           const zip = await JSZip.loadAsync(arrayBuffer);
           // 优先用包内嵌的对照表
           nmxPath = Object.keys(zip.files).find(p => !zip.files[p].dir && /(^|\/)\.nmx$/i.test(p));
+          let cutRecords = null;
           if (nmxPath) {
-            hexToOrig = decodeEmbeddedMap(await zip.files[nmxPath].async('string'));
+            const nmxObj = decodeEmbeddedMap(await zip.files[nmxPath].async('string'));
+            hexToOrig = nmxObj.names;
+            if (nmxObj.cuts && Array.isArray(nmxObj.cuts) && nmxObj.cuts.length) cutRecords = nmxObj.cuts;
           } else {
             // 兼容旧版：找配套的外部对照表文件
             const pkgBase = item.file.name.replace(/\.(zip|bds|bdi)$/i, '');
@@ -8793,10 +9412,11 @@ window.__aacDecodeDefault = decode;
             throw new Error('包内没有对照表，也没找到配套的「_对照表.json」，无法恢复');
           }
           const restored = await restoreSkinNamesInZip(zip, hexToOrig);
+          const cutRestored = cutRecords ? await restoreCutInZip(zip, cutRecords) : 0;
           const gsRemoved = removeGSCopyrightFromZip(zip, encryptLog);
           if (nmxPath) zip.remove(nmxPath); // 恢复后清掉内嵌对照表
-          if (restored > 0 || gsRemoved > 0) {
-            encryptLog('🔀 已还原 ' + restored + ' 个文件名: ' + item.file.name);
+          if (restored > 0 || cutRestored > 0 || gsRemoved > 0) {
+            encryptLog('🔀 已还原 ' + restored + ' 个文件名' + (cutRestored > 0 ? '，🧩 已把 ' + cutRestored + ' 张切片图拼回原整图' : '') + ': ' + item.file.name);
             arrayBuffer = await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE', compressionOptions: { level: 1 } });
           } else {
             encryptLog('⚠️ 未发现可还原的乱码文件（可能已恢复过）: ' + item.file.name);
@@ -8805,7 +9425,7 @@ window.__aacDecodeDefault = decode;
           throw new Error('无法读取皮肤包: ' + e.message);
         }
         // 用掉外部对照表后从列表移除
-        if (mapItem) encryptFileItems = encryptFileItems.filter(it => it !== mapItem);
+        if (mapItem) { const __mi = encryptFileItems.indexOf(mapItem); if (__mi >= 0) encryptFileItems.splice(__mi, 1); }
         return {
           processedBlob: new Blob([arrayBuffer], { type: 'application/octet-stream' }),
           processedName: applyTimeStampToName(item.file.name),
@@ -8857,7 +9477,7 @@ window.__aacDecodeDefault = decode;
       }
 
       function removeEncryptFileItem(id) {
-        encryptFileItems = encryptFileItems.filter(item => item.id !== id);
+        const __ri = encryptFileItems.findIndex(item => item.id === id); if (__ri >= 0) encryptFileItems.splice(__ri, 1);
         renderEncryptFileList();
         if (encryptFileItems.length === 0) encryptClearLog();
       }
@@ -8890,18 +9510,17 @@ window.__aacDecodeDefault = decode;
           /* 按导入文件后缀自动选择加密方式：含 .bds 用区分加密，纯 .bdi/.zip 用统一伪加密；乱码命名保持默认开启 */
           encryptClearLog();
           if (encryptCurrentMode === 'encrypt') {
-            const hasBds = encryptFileItems.some(it => it.file.name.toLowerCase().endsWith('.bds'));
-            const radio = document.querySelector('input[name="encryptType"][value="' + (hasBds ? 'bdiBdsSplit' : 'bdiOnly') + '"]');
-            if (radio && !radio.checked) { radio.checked = true; encryptLog('🧭 检测到' + (hasBds ? ' .bds 文件，已默认选择「区分加密 (.bds 破坏CD / .bdi 伪加密)」' : '纯 .bdi/.zip 文件，已默认选择「统一伪加密 (.bdi方式)」')); }
             const renameChk = document.getElementById('encryptRename');
             if (renameChk && !renameChk.checked) renameChk.checked = true;
+            const tilChk2 = document.getElementById('encryptTilScramble');
+            if (tilChk2 && !tilChk2.checked) tilChk2.checked = true;
           }
           renderEncryptFileList();
         }
         else { encryptLog('没有新增有效文件'); }
       }
       function clearEncryptAll() { if (encryptFileItems.length === 0) return;
-        encryptFileItems = []; renderEncryptFileList(); encryptClearLog(); }
+        encryptFileItems.length = 0; renderEncryptFileList(); encryptClearLog(); }
 
       async function batchEncryptAction() {
         const pendingItems = encryptFileItems.filter(item => item.status === 'pending');
@@ -9000,6 +9619,10 @@ window.__aacDecodeDefault = decode;
       }
 
       function setEncryptMode(mode) {
+        if (mode !== encryptCurrentMode) {
+          try { encryptPools[encryptCurrentMode] = encryptFileItems; } catch (e) {}
+          encryptFileItems = encryptPools[mode] || [];
+        }
         encryptCurrentMode = mode;
         document.querySelectorAll('#encryptModeTabs .mode-tab').forEach(tab => {
           tab.classList.toggle('active', tab.dataset.encryptMode === mode);
@@ -9017,15 +9640,12 @@ window.__aacDecodeDefault = decode;
           encryptActionBtn.className = 'action-btn decrypt-btn';
           encryptDropIcon.innerHTML = '<i class="fa-solid fa-lock-open"></i>';
         }
-        // 对照表只在恢复命名模式下有效，切换模式时清掉
-        encryptFileItems = encryptFileItems.filter(it => !it.file.name.toLowerCase().endsWith('.json'));
-        for (const item of encryptFileItems) {
-          item.status = 'pending'; item.processedBlob = null; item.processedName = '';
-          item.localCount = undefined; item.centralCount = undefined; item.method = null; item.renameMap = null;
-        }
+        // 乱码命名/乱码切片只在加密模式默认勾选，解密/恢复命名不勾选
+        const modeRenameChk = document.getElementById('encryptRename');
+        const modeTilChk = document.getElementById('encryptTilScramble');
+        if (modeRenameChk) modeRenameChk.checked = (mode === 'encrypt');
+        if (modeTilChk) modeTilChk.checked = (mode === 'encrypt');
         renderEncryptFileList();
-        if (encryptFileItems.length > 0) encryptLog('已切换至「' + (mode === 'encrypt' ? '加密' : (mode === 'restore' ? '恢复命名' : '解密')) + '」模式，请重新处理文件。');
-        else encryptClearLog();
       }
 
       encryptModeTabs.addEventListener('click', function(e) {
