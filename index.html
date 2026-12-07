@@ -2121,6 +2121,10 @@ window.__aacDecodeDefault = decode;
           <li>修复按键黑线、部分音效音量调节不生效</li>
           <li>修复解密后 GSCopyright.json 残留、融彩导入恢复默认</li>
           <li>修复安卓切片白屏和跨目录断链</li>
+          <li>修复切片后包体明显变大：切片图改用高压缩编码</li>
+          <li>修复打乱/切片后部分按键失效：混淆段按原位保留，不再挪到图集末尾</li>
+          <li>修复部分主题包 # 键不能切换面板：导出时自动补回缺失的面板切换事件</li>
+          <li>解密还原改为保留原 IMG 编号并按编号排序，混淆段位置不变</li>
         </ul>
         <p style="margin:6px 0 2px;font-weight:600;color:var(--text-main);">v4.34 · 2026-11-29</p>
         <ul style="margin:2px 0 8px;padding-left:18px;">
@@ -2449,21 +2453,46 @@ window.__aacDecodeDefault = decode;
           return result;
         };
         const __origGenerateAsync = JSZip.prototype.generateAsync;
+        /* 导出前补齐缺失的面板切换事件：部分作者包 event.ini 缺 PANEL_CHANGE 段，导致 # 键无法切换中英面板 */
+        function fixEventPanelChangeAsync(zip) {
+          return new Promise(function(resolve) {
+            try {
+              const targets = Object.keys(zip.files).filter(function(n) {
+                return !zip.files[n].dir && /^(light|dark)\/res\/event\.ini$/i.test(n);
+              });
+              if (!targets.length) { resolve(); return; }
+              let pending = targets.length, finished = false;
+              const finish = function() { if (!finished) { finished = true; resolve(); } };
+              targets.forEach(function(name) {
+                zip.files[name].async('string').then(function(text) {
+                  if (text && text.indexOf('PANEL_CHANGE') === -1) {
+                    const fixed = text.replace(/[\s\r\n]+$/, '') + '\n\n\n\n\n[EVENT2]\nNAME=PANEL_CHANGE\nEXCLUDE=FROM:sel_ch|FROM:sel_en|FROM:symbol|FROM:en9,TO:py26';
+                    zip.file(name, fixed);
+                  }
+                }).catch(function(){}).then(function() { if (--pending === 0) finish(); });
+              });
+              setTimeout(finish, 1500);
+            } catch (e) { resolve(); }
+          });
+        }
         JSZip.prototype.generateAsync = function() {
-          try {
-            /* 导出前兜底再清一遍，保证任何操作产出的包都不携带 */
-            sanitizeZipEntries(this, null);
-            /* 库按 UTC 写入时间字段，手机按本地时间读取会差时区；
-               这里预先加上时区偏移，让包内时间字段直接等于本地时间 */
-            const now = new Date();
-            const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-            this.forEach(function(path, entry) {
-              if (!entry || typeof entry !== 'object') return;
-              entry.date = local;
-              if (entry._data && entry._data.date) entry._data.date = local;
-            });
-          } catch (e) {}
-          return __origGenerateAsync.apply(this, arguments);
+          const self = this, args = arguments;
+          return fixEventPanelChangeAsync(this).then(function() {
+            try {
+              /* 导出前兜底再清一遍，保证任何操作产出的包都不携带 */
+              sanitizeZipEntries(self, null);
+              /* 库按 UTC 写入时间字段，手机按本地时间读取会差时区；
+                 这里预先加上时区偏移，让包内时间字段直接等于本地时间 */
+              const now = new Date();
+              const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+              self.forEach(function(path, entry) {
+                if (!entry || typeof entry !== 'object') return;
+                entry.date = local;
+                if (entry._data && entry._data.date) entry._data.date = local;
+              });
+            } catch (e) {}
+            return __origGenerateAsync.apply(self, args);
+          });
         };
       } catch (e) {}
       const optTimeStamp = document.getElementById('optTimeStamp');
@@ -5038,43 +5067,95 @@ window.__aacDecodeDefault = decode;
         if (cur) secs.push(cur);
         return { head, secs };
       }
+      function tilSplitSections(text) {
+        const lines = text.split(/\r?\n/);
+        const pre = [];
+        const imgs = [];
+        const unks = [];
+        let cur = null;
+        let imgCount = 0;
+        const pushCur = () => {
+          if (!cur) return;
+          if (cur.kind === 'img') { imgCount++; imgs.push(cur); }
+          else { cur.afterImgs = imgCount; unks.push(cur); }
+        };
+        for (const line of lines) {
+          const m = line.match(/^\s*\[([A-Z0-9]+)\]\s*$/i);
+          const name = m ? m[1].toUpperCase() : '';
+          if (name && name !== 'GLOBAL') {
+            pushCur();
+            if (/^IMG\d+$/.test(name)) cur = { kind: 'img', num: parseInt(name.slice(3), 10), lines: [line] };
+            else cur = { kind: 'unk', lines: [line] };
+            continue;
+          }
+          if (cur) cur.lines.push(line); else pre.push(line);
+        }
+        pushCur();
+        return { pre, imgs, unks };
+      }
+      function tilHasUnknownSections(text) {
+        const headers = text.match(/^\s*\[([A-Z0-9]+)\]\s*$/gim) || [];
+        for (const h of headers) {
+          const m = h.match(/^\s*\[([A-Z0-9]+)\]/i);
+          const name = m[1].toUpperCase();
+          if (name !== 'GLOBAL' && !/^IMG\d+$/.test(name)) return true;
+        }
+        return false;
+      }
       function tilIsScrambledText(text) {
         if (/\r?\n\s*INFO\s*=/i.test(text)) return true;
         const { secs } = tilParseAll(text);
         for (let i = 0; i < secs.length; i++) if (secs[i].num !== i + 1) return true;
         return false;
       }
-      function tilRestoreText(text) {
-        const nl = text.indexOf('\r\n') >= 0 ? '\r\n' : '\n';
+      function tilRestoreBlocks(text) {
         const lines = text.split(/\r?\n/);
-        const head = [];
         const blocks = [];
         let cur = null;
         for (const line of lines) {
-          const m = line.match(/^\s*\[IMG(\d+)\]\s*$/i);
-          if (m) { if (cur) blocks.push(cur); cur = { num: parseInt(m[1], 10), lines: [line] }; continue; }
-          if (cur) cur.lines.push(line); else head.push(line);
+          const m = line.match(/^\s*\[([A-Z0-9]+)\]\s*$/i);
+          const name = m ? m[1].toUpperCase() : '';
+          if (name && name !== 'GLOBAL') {
+            if (cur) blocks.push(cur);
+            const im = name.match(/^IMG(\d+)$/);
+            cur = im ? { num: parseInt(im[1], 10), lines: [line] } : { num: null, lines: [line] };
+            continue;
+          }
+          if (cur) cur.lines.push(line); else blocks.push({ num: null, lines: [line] });
         }
         if (cur) blocks.push(cur);
+        return blocks;
+      }
+      function tilRestoreText(text) {
+        const nl = text.indexOf('\r\n') >= 0 ? '\r\n' : '\n';
+        const blocks = tilRestoreBlocks(text);
+        let firstImg = 0;
+        while (firstImg < blocks.length && blocks[firstImg].num === null) firstImg++;
+        const head = blocks.slice(0, firstImg);
+        const rest = blocks.slice(firstImg);
+        const imgs = rest.filter(b => b.num !== null);
+        const unks = rest.filter(b => b.num === null);
         let hasInfo = false, allDigits = true;
-        for (const b of blocks) for (const line of b.lines) {
+        for (const b of imgs) for (const line of b.lines) {
           if (/^\s*INFO\s*=/i.test(line)) { hasInfo = true; if (!/^[\d,\s]*$/.test(line.replace(/^\s*INFO\s*=/i, ''))) allDigits = false; }
         }
-        if (blocks.length > 1 && hasInfo && allDigits) blocks.sort((a, b) => a.num - b.num);
+        if (imgs.length > 1 && hasInfo && allDigits) imgs.sort((a, b) => a.num - b.num);
         const out = [];
-        let idx = 0, seenFirst = false;
-        for (const b of blocks) {
-          idx++;
+        let imgIdx = 0, seenFirst = false;
+        for (const b of rest) {
+          if (b.num === null) { for (const line of b.lines) out.push(line); continue; }
+          const src = imgs[imgIdx++];
           let first = true, inInfo = false;
-          for (let line of b.lines) {
+          for (let line of src.lines) {
             if (/^\s*INFO\s*=/i.test(line)) { inInfo = true; continue; }
             if (inInfo) { if (line.trim() !== '') continue; inInfo = false; }
-            if (first) { first = false; seenFirst = true; out.push('[IMG' + idx + ']'); continue; }
+            if (first) { first = false; seenFirst = true; out.push('[IMG' + src.num + ']'); continue; }
             if (!seenFirst) { const p = line.indexOf('['); if (p > 0) line = line.slice(p); }
             out.push(line);
           }
         }
-        const head2 = head.map(line => { const p = line.indexOf('['); return p > 0 ? line.slice(p) : line; });
+        const head2 = [];
+        for (const b of head) for (let line of b.lines) { const p = line.indexOf('['); head2.push(p > 0 ? line.slice(p) : line); }
         return head2.concat(out).join(nl);
       }
       function tilScrambleText(text) {
@@ -5097,23 +5178,31 @@ window.__aacDecodeDefault = decode;
         return out.join(nl);
       }
       function tilScrambleOrderText(text) {
-        const { head, secs } = tilParseAll(text);
+        const { pre, imgs, unks } = tilSplitSections(text);
         const nl = text.indexOf('\r\n') >= 0 ? '\r\n' : '\n';
-        if (secs.length < 2) return text;
-        const order = secs.map((_, i) => i);
+        if (imgs.length < 2) return text;
+        const order = imgs.map((_, i) => i);
         for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
         const digits = '1357924680';
         const scramble = s => { let r = ''; for (let i = 0; i < s.length; i++) { r += s[i]; if (s[i] !== ',' && Math.random() < 0.3) r += ','; } return r; };
-        const out = head.slice();
+        const out = pre.slice();
+        const __unkOrd = unks.map((__ub, __j) => (__ub.afterImgs || 0) + __j);
+        let __ui = 0;
+        const __emitUnks = __ord => { while (__ui < unks.length && __unkOrd[__ui] <= __ord) { for (const __line of unks[__ui].lines) out.push(__line); __ui++; } };
+        __emitUnks(0);
+        let __cnt = 0;
         for (const k of order) {
-          const lines = secs[k].lines;
+          __cnt++;
+          const bl = imgs[k].lines;
           let pushed = false;
-          for (let i = 0; i < lines.length; i++) {
-            out.push(lines[i]);
-            if (!pushed && /^\s*SOURCE_RECT\s*=/i.test(lines[i])) { out.push('INFO=' + scramble(digits)); pushed = true; }
+          for (let i = 0; i < bl.length; i++) {
+            out.push(bl[i]);
+            if (!pushed && /^\s*SOURCE_RECT\s*=/i.test(bl[i])) { out.push('INFO=' + scramble(digits)); pushed = true; }
           }
           if (!pushed) out.push('INFO=' + scramble(digits));
+          __emitUnks(__cnt);
         }
+        while (__ui < unks.length) { for (const __line of unks[__ui].lines) out.push(__line); __ui++; }
         return out.join(nl);
       }
       function tilEncodeLike(raw, text) {
@@ -8847,7 +8936,10 @@ window.__aacDecodeDefault = decode;
             const pp = rd + base + '.png';
             if (!zip.files[pp] || zip.files[pp].dir) continue;
             const tilText = seamDecodeText(await zip.files[tp].async('uint8array'));
-            const { head, secs } = tilParseAll(tilText);
+            const __sp = tilSplitSections(tilText);
+            const head = __sp.pre;
+            const secs = __sp.imgs;
+            const unkBlocks = __sp.unks;
             if (secs.length < 2) continue;
             const tiles = [];
             let ok = true;
@@ -8893,23 +8985,36 @@ window.__aacDecodeDefault = decode;
               }
               pieces.push(pc);
             }
+            const __unkOrd = unkBlocks.map((__ub, __j) => (__ub.afterImgs || 0) + __j);
+            let __gPrev = 0;
+            let __ui = 0;
             const __nl = tilText.indexOf('\r\n') >= 0 ? '\r\n' : '\n';
             const __tailM = tilText.match(/(?:\r\n|\n)+$/);
             const __tail = __tailM ? __tailM[0].replace(/\r\n/g, '\n').split('\n').length - 1 : 0;
             const __sheet = { rd, orig: base, head: head.join('\n'), nl: __nl, tail: __tail, w: bitmap.width || 1, h: bitmap.height || 1, tiles: [] };
             const uaLine = (head.find(l => /^\s*USE_ALPHA\s*=/i.test(l)) || 'USE_ALPHA=1').trim();
-            for (const pc of pieces) {
+            for (let __pi = 0; __pi < pieces.length; __pi++) {
+              const pc = pieces[__pi];
               const cv = document.createElement('canvas');
               cv.width = Math.max(1, pc.w); cv.height = Math.max(1, pc.h);
               const cx = cv.getContext('2d');
               for (const o of pc.tiles) cx.drawImage(bitmap, o.t.x, o.t.y, o.t.w, o.t.h, o.place.x, o.place.y, o.t.w, o.t.h);
               let pngOut;
-              try { pngOut = dataURLToBytes(cv.toDataURL('image/png')); } catch (e) { continue; }
+              try {
+                pngOut = dataURLToBytes(cv.toDataURL('image/png'));
+                try {
+                  const smart = await pngEncodeSmart(cx.getImageData(0, 0, cv.width, cv.height));
+                  if (smart && smart.length < pngOut.length) pngOut = smart;
+                } catch (e) {}
+              } catch (e) { continue; }
               let newName = '';
               try { if (crypto && crypto.subtle) newName = [...new Uint8Array(await crypto.subtle.digest('SHA-1', pngOut))].map(b => b.toString(16).padStart(2, '0')).join(''); } catch (e) {}
               if (!newName) newName = randomHexName(40);
               const ordered = pc.tiles.slice().sort((a, b) => (a.place.y - b.place.y) || (a.place.x - b.place.x));
               const lines = ['[GLOBAL]', uaLine, 'TILE_NUM=' + ordered.length, ''];
+              const __segStart = __gPrev;
+              const __emitUnks = __ord => { while (__ui < unkBlocks.length && __unkOrd[__ui] <= __ord) { for (const __ul of unkBlocks[__ui].lines) lines.push(__ul); __ui++; } };
+              if (__pi === 0) __emitUnks(0);
               ordered.forEach((o, i) => {
                 const bl = [];
                 for (const line of o.t.lines) {
@@ -8923,7 +9028,10 @@ window.__aacDecodeDefault = decode;
                 lines.push('');
                 dirRefMap.set(base + ',' + o.t.label, newName + ',' + (i + 1));
                 __sheet.tiles.push({ p: newName, l: i + 1, o: o.t.label, r: [o.t.x, o.t.y, o.t.w, o.t.h], rs: o.t.rs, i: o.t.idx });
+                __emitUnks(__segStart + i + 1);
               });
+              if (__pi === pieces.length - 1) __emitUnks(Infinity);
+              __gPrev = __segStart + ordered.length;
               zip.file(rd + newName + '.til', tilEncodeLike(tilRaw, lines.join('\r\n')));
               zip.file(rd + newName + '.png', pngOut);
               pieceCount++;
