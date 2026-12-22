@@ -1658,6 +1658,15 @@ window.__aacDecodeDefault = decode;
       outline: none; background: var(--bg-card); color: var(--text-primary);
       transition: background 0.3s, border 0.3s; }
     .encrypt-options select:focus, .encrypt-options input[type="text"]:focus { border-color: var(--color-accent); }
+    .encrypt-options .enc-opt { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+      border: 1.5px solid var(--border-subtle); border-radius: 999px; cursor: pointer;
+      font-weight: 600; font-size: 14px; color: var(--text-secondary);
+      background: var(--bg-card); user-select: none; transition: all .15s; }
+    .encrypt-options .enc-opt input { width: auto; margin: 0; accent-color: var(--color-accent); }
+    .encrypt-options .enc-opt.sel { border-color: var(--color-accent); color: var(--color-accent);
+      background: rgba(59, 125, 255, 0.10); }
+    .enc-help-pop { background: #ffffff; color: #1f2a44; }
+    @media (prefers-color-scheme: dark) { .enc-help-pop { background: #1e2638; color: #e5ecf9; } }
     .file-list { margin-top: 8px; max-height: 180px; overflow-y: auto; border-radius: 12px;
       border: 1px solid var(--border-subtle); background: var(--bg-encrypt-drop);
       padding: 4px 0; display: none; transition: background 0.3s, border 0.3s; }
@@ -2365,37 +2374,34 @@ window.__aacDecodeDefault = decode;
         <button class="mode-tab" data-encrypt-mode="decrypt"><i class="fa-solid fa-lock-open"></i> 解密</button>
         <button class="mode-tab" data-encrypt-mode="restore"><i class="fa-solid fa-shuffle"></i> 恢复命名</button>
       </div>
-      <div class="encrypt-options" id="encryptOptionGroup">
-        <label>
-          <input type="radio" name="encryptType" value="auto" checked>
-          <span style="font-weight:600;">自动（推荐）</span>
-          <span style="font-weight:400;color:var(--text-light);">—— 自动判断皮肤包构造：iOS 包用 iOS强加密，安卓包按后缀走 BDS / 伪加密</span>
-        </label>
-        <label>
-          <input type="radio" name="encryptType" value="bdiOnly">
-          <span style="font-weight:600;">统一伪加密 (.bdi方式)</span>
-          <span style="font-weight:400;color:var(--text-light);">—— 适用于所有后缀，修改加密标志位</span>
-        </label>
-        <label>
-          <input type="radio" name="encryptType" value="iosStrong">
-          <span style="font-weight:600;">iOS强加密</span>
-          <span style="font-weight:400;color:var(--text-light);">—— 本地头和中央目录同时置加密位，iOS 识别更严格，解密同步支持</span>
-        </label>
-        <label>
-          <input type="radio" name="encryptType" value="bdiBdsSplit">
-          <span style="font-weight:600;">区分加密 (.bds 破坏CD / .bdi 伪加密)</span>
-          <span style="font-weight:400;color:var(--text-light);">—— .bds 用 BDS 方式，.bdi / .zip 用伪加密，混导自动各走各的</span>
-        </label>
-        <label style="flex-basis:100%;">
-          <input type="checkbox" id="encryptRename" checked>
-          <span style="font-weight:600;"><i class="fa-solid fa-shuffle"></i> 乱码命名（防拆包替换）</span>
-          <span style="font-weight:400;color:var(--text-light);">—— 加密时把 res 内图片和 til 改成随机乱码名，并同步更新样式表引用，不影响使用</span>
-        </label>
-        <label style="flex-basis:100%;">
-          <input type="checkbox" id="encryptTilScramble" checked>
-          <span style="font-weight:600;"><i class="fa-solid fa-shuffle"></i> til 乱码切片</span>
-          <span style="font-weight:400;color:var(--text-light);">—— 加密时按形态打乱切片：iOS 包打乱标签编号（iOS 正常、转安卓乱），安卓包打乱块顺序（安卓正常、转 iOS 乱）；解密自动还原</span>
-        </label>
+      <div class="encrypt-options" id="encryptOptionGroup" style="position:relative;display:block;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:13px;font-weight:700;color:var(--text-light);letter-spacing:2px;">加密方式</span>
+          <span id="encHelpBtn" style="width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--text-light);color:var(--text-light);cursor:pointer;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          </span>
+        </div>
+        <div id="encHelpPop" class="enc-help-pop" style="display:none;position:absolute;right:8px;top:34px;z-index:40;border:1px solid var(--border-subtle);border-radius:10px;box-shadow:0 8px 28px rgba(0,10,30,.18);padding:10px 14px;max-width:330px;font-size:12px;line-height:1.8;">
+          <div><b>自动</b>：自动判断皮肤包构造，iOS 包用 iOS强加密，安卓包按后缀走 BDS / 伪加密</div>
+          <div><b>统一伪加密</b>：适用于所有后缀，修改加密标志位</div>
+          <div><b>iOS强加密</b>：本地头和中央目录同时置加密位，iOS 识别更严格，解密同步支持</div>
+          <div><b>bds强加密</b>：.bds 用 BDS 方式，.bdi / .zip 用伪加密，混导自动各走各的</div>
+          <div><b>只切片+改名</b>：不加密，只做图片切片和乱码命名后导出 zip，之后可再加密</div>
+          <div><b>乱码命名</b>：把 res 内图片和 til 改成随机乱码名，并同步更新样式表引用，不影响使用</div>
+          <div><b>til 乱码切片</b>：按形态打乱切片，iOS 包打乱标签编号、安卓包打乱块顺序，解密自动还原</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <label class="enc-opt sel"><input type="radio" name="encryptType" value="auto" checked><span>自动</span></label>
+          <label class="enc-opt"><input type="radio" name="encryptType" value="bdiOnly"><span>统一伪加密</span></label>
+          <label class="enc-opt"><input type="radio" name="encryptType" value="iosStrong"><span>iOS强加密</span></label>
+          <label class="enc-opt"><input type="radio" name="encryptType" value="bdiBdsSplit"><span>bds强加密</span></label>
+          <label class="enc-opt"><input type="radio" name="encryptType" value="processOnly"><span>只切片+改名</span></label>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:var(--text-light);letter-spacing:2px;margin:12px 0 8px;">工具</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <label class="enc-opt sel"><input type="checkbox" id="encryptRename" checked><span>乱码命名</span></label>
+          <label class="enc-opt sel"><input type="checkbox" id="encryptTilScramble" checked><span>til 乱码切片</span></label>
+        </div>
       </div>
       <div class="upload-area" id="encryptDropZone">
         <span class="upload-icon" id="encryptDropIcon"><i class="fa-solid fa-folder-open"></i></span>
@@ -5184,7 +5190,13 @@ window.__aacDecodeDefault = decode;
         checkResult.classList.remove('show');
         try {
           const file = files[0];
-          const marks = await checkMarkFromFile(file);
+          let marks = await checkMarkFromFile(file);
+          const __want = parseMarkInput(markText.value);
+          if (__want.length) {
+            const __allow = new Set();
+            for (const it of __want) { __allow.add(it.value); if (it.tag) __allow.add(it.tag + ': ' + it.value); }
+            marks = marks.filter(t => __allow.has(t));
+          }
           checkResult.classList.add('show');
           if (marks.length > 0) {
             resultContent.innerHTML = marks.map((t) =>
@@ -8953,6 +8965,24 @@ window.__aacDecodeDefault = decode;
 
       const encryptModeTabs = document.getElementById('encryptModeTabs');
       const encryptRename = document.getElementById('encryptRename');
+      (function () {
+        const __grp = document.getElementById('encryptOptionGroup');
+        if (!__grp) return;
+        const __pop = document.getElementById('encHelpPop');
+        const __btn = document.getElementById('encHelpBtn');
+        if (__btn && __pop) {
+          __btn.addEventListener('click', function (e) { e.stopPropagation(); __pop.style.display = (__pop.style.display === 'none') ? 'block' : 'none'; });
+          document.addEventListener('click', function (e) { if (__pop.style.display !== 'none' && !__pop.contains(e.target) && !__btn.contains(e.target)) __pop.style.display = 'none'; });
+        }
+        const __refreshEncSel = function () {
+          __grp.querySelectorAll('.enc-opt').forEach(function (l) {
+            const inp = l.querySelector('input');
+            l.classList.toggle('sel', !!(inp && inp.checked));
+          });
+        };
+        __grp.addEventListener('change', __refreshEncSel);
+        __refreshEncSel();
+      })();
       const encryptDropZone = document.getElementById('encryptDropZone');
       const encryptFileInput = document.getElementById('encryptFileInput');
       const encryptFileList = document.getElementById('encryptFileList');
@@ -9829,8 +9859,12 @@ window.__aacDecodeDefault = decode;
             changed = true;
             encryptLog('🗑️ 已删除 GSCopyright.json: ' + file.name);
           }
+          const __alreadyDone = Object.keys(zip.files).some(p => !zip.files[p].dir && /(^|\/)\.nmx$/i.test(p));
           const cutChk = document.getElementById('encryptTilScramble');
-          if (cutChk && cutChk.checked) {
+          if (cutChk && cutChk.checked && __alreadyDone) {
+            encryptLog('⏭️ 包内已含切片/改名对照，跳过重复切片与乱码命名: ' + file.name);
+          }
+          if (cutChk && cutChk.checked && !__alreadyDone) {
             const cutCount = await cutAndroidImagesInZip(zip);
             if (cutCount) {
               changed = true;
@@ -9838,7 +9872,7 @@ window.__aacDecodeDefault = decode;
             }
           }
           __batchProg.frac = 0.78; encryptLogOverall();
-          if (encryptRename && encryptRename.checked) {
+          if (encryptRename && encryptRename.checked && !__alreadyDone) {
             renameMap = await renameSkinFilesInZip(zip);
             if (renameMap && renameMap.size > 0) {
               changed = true;
@@ -9905,6 +9939,19 @@ window.__aacDecodeDefault = decode;
         const data = new Uint8Array(arrayBuffer);
         const autoEl = document.querySelector('input[name="encryptType"]:checked');
         const isAutoMode = !autoEl || autoEl.value === 'auto';
+        if (autoEl && autoEl.value === 'processOnly') {
+          __batchProg.frac = 1; encryptLogOverall();
+          encryptLog('🧩 已完成切片/乱码命名，未加密（之后可直接加密）: ' + file.name);
+          const __outName = file.name.replace(/\.(bds|bdi|zip)$/i, '') + '.zip';
+          return {
+            processedBlob: new Blob([arrayBuffer], { type: 'application/zip' }),
+            processedName: applyTimeStampToName(__outName),
+            localCount: 0,
+            centralCount: 0,
+            method: 'processOnly',
+            renameMap: renameMap && renameMap.size > 0 ? renameMap : null
+          };
+        }
         const result = processEncryptWithChoice(data, file.name, detectedPlatform);
         __batchProg.frac = 1; encryptLogOverall();
         if (isAutoMode) encryptLog('🤖 已自动选择加密方式：' + (result.method === 'iosStrong' ? 'iOS强加密' : (result.method === 'bds' ? 'BDS 加密' : '伪加密')) + ': ' + file.name);
@@ -10385,7 +10432,7 @@ window.__aacDecodeDefault = decode;
           const statusText = item.status === 'done' ? '✅ 完成' : item.status === 'error' ? '❌ 错误' : '⏳ 等待';
           const statusClass = item.status === 'done' ? 'done' : item.status === 'error' ? 'error' : '';
           const canDownload = item.status === 'done' && item.processedBlob;
-          const methodLabel = item.method === 'bds' ? '🔴BDS' : (item.method === 'iosStrong' ? '🔒iOS强加密' : '🔵伪加密');
+          const methodLabel = item.method === 'bds' ? '🔴BDS' : (item.method === 'iosStrong' ? '🔒iOS强加密' : (item.method === 'processOnly' ? '🧩已切片/改名' : '🔵伪加密'));
           html += `<div class="file-item" data-id="${item.id}">
             <div class="info">
               <span class="name">${escapeHtml(item.file.name)}</span>
@@ -10513,7 +10560,7 @@ window.__aacDecodeDefault = decode;
         let detailLogs = '';
         for (const item of encryptFileItems) {
           if (item.status === 'done' && item.localCount !== undefined) {
-            const methodLabel = item.method === 'bds' ? 'BDS' : (item.method === 'iosStrong' ? 'iOS强加密' : '伪加密');
+            const methodLabel = item.method === 'bds' ? 'BDS' : (item.method === 'iosStrong' ? 'iOS强加密' : (item.method === 'processOnly' ? '只切片/改名未加密' : '伪加密'));
             detailLogs += '\n• ' + item.file.name + ' (' + methodLabel + ')：' + actionLabel + ' Local ' + item.localCount + ' 个，Central ' + item.centralCount + ' 个';
           }
         }
